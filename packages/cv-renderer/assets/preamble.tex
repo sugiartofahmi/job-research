@@ -1,0 +1,146 @@
+\usepackage[a4paper, margin=0.6in, top=0.49in, bottom=0.47in]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[explicit]{titlesec}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tikz}
+\usepackage{fontspec}
+\usepackage[document]{ragged2e}
+
+\definecolor{inkPrimary}{HTML}{18181B}
+\definecolor{inkBody}{HTML}{27272A}
+\definecolor{inkSecondary}{HTML}{52525B}
+\definecolor{inkLink}{HTML}{1E40AF}
+\definecolor{ruleMuted}{HTML}{D4D4D8}
+\definecolor{ruleSection}{HTML}{52525B}
+
+\setmainfont{Inter}[
+  Path=fonts/,
+  Extension=.ttf,
+  UprightFont=*-Regular,
+  BoldFont=*-SemiBold,
+  ItalicFont=*-Italic,
+  Ligatures={NoCommon},
+  RawFeature={-calt;-case},
+]
+
+\newfontfamily\headingfont{Montserrat}[
+  Path=fonts/,
+  Extension=.ttf,
+  UprightFont=*-SemiBold,
+  BoldFont=*-Bold,
+  Ligatures={NoCommon},
+]
+
+\newfontfamily\bodyboldfont{Inter}[
+  Path=fonts/,
+  Extension=.ttf,
+  UprightFont=*-Bold,
+  Ligatures={NoCommon},
+  RawFeature={-calt;-case},
+]
+
+\linespread{1.16}
+\color{inkBody}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setlength{\RaggedRightRightskip}{0pt plus 0.12\linewidth}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=inkLink,
+  linkcolor=inkLink,
+}
+
+\newcommand{\sectiondottedrule}{\noindent\begin{tikzpicture}[baseline=0pt]
+  \draw[ruleSection, line width=1.15pt, line cap=round, dash pattern=on 0.1pt off 3.0pt] (0.6pt,0) -- (\dimexpr\textwidth-0.6pt\relax,0);
+\end{tikzpicture}}
+
+\titleformat{\section}
+  {\headingfont\fontsize{9.5}{12}\selectfont\addfontfeatures{LetterSpace=3.5}\color{inkPrimary}}
+  {}
+  {0em}
+  {\MakeUppercase{#1}}[\vspace{2pt}\sectiondottedrule]
+\titlespacing*{\section}{0pt}{12pt}{5pt}
+
+\setlist[itemize]{
+  leftmargin=1.15em,
+  itemsep=2pt,
+  parsep=0pt,
+  topsep=2.5pt,
+  partopsep=0pt,
+  label={\color{inkSecondary}\scriptsize\textbullet},
+}
+
+\newcommand{\iconphone}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \fill[inkPrimary] (0.20,0.90) -- (0.38,0.90) .. controls (0.42,0.90) and (0.44,0.87) .. (0.45,0.83) -- (0.48,0.68) .. controls (0.49,0.64) and (0.46,0.60) .. (0.42,0.58) -- (0.34,0.54) .. controls (0.38,0.43) and (0.43,0.38) .. (0.54,0.34) -- (0.58,0.42) .. controls (0.60,0.46) and (0.64,0.49) .. (0.68,0.48) -- (0.83,0.45) .. controls (0.87,0.44) and (0.90,0.42) .. (0.90,0.38) -- (0.90,0.20) .. controls (0.90,0.12) and (0.82,0.06) .. (0.74,0.07) .. controls (0.37,0.12) and (0.12,0.37) .. (0.07,0.74) .. controls (0.06,0.82) and (0.12,0.90) .. (0.20,0.90) -- cycle;
+\end{tikzpicture}}
+
+\newcommand{\iconmail}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \draw[inkPrimary, line width=0.85pt, rounded corners=1pt] (0.06,0.18) rectangle (0.94,0.82);
+  \draw[inkPrimary, line width=0.85pt, line join=round] (0.08,0.78) -- (0.50,0.46) -- (0.92,0.78);
+\end{tikzpicture}}
+
+\newcommand{\iconglobe}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \draw[inkPrimary, line width=0.8pt] (0.50,0.50) circle (0.42);
+  \draw[inkPrimary, line width=0.7pt] (0.08,0.50) -- (0.92,0.50);
+  \draw[inkPrimary, line width=0.7pt] (0.50,0.50) ellipse (0.20 and 0.42);
+  \draw[inkPrimary, line width=0.7pt] (0.50,0.08) -- (0.50,0.92);
+\end{tikzpicture}}
+
+\newcommand{\icongithub}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \fill[inkPrimary] (0.50,0.50) circle (0.44);
+  \fill[white] (0.50,0.48) ellipse (0.23 and 0.19);
+  \fill[white] (0.31,0.59) -- (0.34,0.74) -- (0.44,0.64) -- cycle;
+  \fill[white] (0.69,0.59) -- (0.66,0.74) -- (0.56,0.64) -- cycle;
+  \fill[white] (0.39,0.08) rectangle (0.61,0.34);
+  \draw[white, line width=0.95pt, line cap=round] (0.39,0.22) .. controls (0.28,0.21) and (0.25,0.29) .. (0.20,0.31);
+\end{tikzpicture}}
+
+\newcommand{\iconlinkedin}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \fill[inkPrimary, rounded corners=1.2pt] (0.06,0.06) rectangle (0.94,0.94);
+  \fill[white] (0.30,0.72) circle (0.065);
+  \draw[white, line width=1.15pt, line cap=butt] (0.30,0.24) -- (0.30,0.56);
+  \draw[white, line width=1.15pt, line cap=butt] (0.48,0.24) -- (0.48,0.56);
+  \draw[white, line width=1.15pt, line cap=butt] (0.48,0.44) .. controls (0.48,0.58) and (0.72,0.58) .. (0.72,0.44) -- (0.72,0.24);
+\end{tikzpicture}}
+
+\newcommand{\iconpin}{\begin{tikzpicture}[x=8.5pt, y=8.5pt, baseline=1.35pt]
+  \useasboundingbox (0,0) rectangle (1,1);
+  \fill[inkPrimary] (0.50,0.06) .. controls (0.22,0.36) and (0.16,0.50) .. (0.16,0.62) arc (180:0:0.34) .. controls (0.84,0.50) and (0.78,0.36) .. (0.50,0.06) -- cycle;
+  \fill[white] (0.50,0.62) circle (0.13);
+\end{tikzpicture}}
+
+\newcommand{\companyhead}[2]{
+  \Needspace*{5\baselineskip}
+  \noindent{\fontsize{10.5}{13.5}\selectfont\textbf{\color{inkPrimary}#1}}\hfill{\fontsize{9}{12}\selectfont\color{inkSecondary}#2}\par
+}
+
+\newcommand{\rolehead}[2]{
+  \Needspace*{3.5\baselineskip}
+  \vspace{2pt}
+  \noindent{\fontsize{9.5}{12.5}\selectfont\textbf{\color{inkBody}#1}}\hfill{\fontsize{8.8}{12}\selectfont\color{inkSecondary}#2}\par
+}
+
+\newcommand{\exphead}[3]{
+  \Needspace*{4.5\baselineskip}
+  \noindent{\fontsize{10}{13}\selectfont\textbf{\color{inkPrimary}#1}}\hfill{\fontsize{9}{12}\selectfont\color{inkSecondary}#2}\par
+  \vspace{1pt}
+  \noindent{\fontsize{9}{12}\selectfont\color{inkSecondary}#3}\par
+}
+
+\newcommand{\entry}[4]{
+  \Needspace*{4\baselineskip}
+  \noindent{\fontsize{10}{13}\selectfont\textbf{\color{inkPrimary}#1}}\hfill{\fontsize{9}{12}\selectfont\color{inkSecondary}#2}
+  \if\relax\detokenize{#3#4}\relax\else\\
+  {\fontsize{9}{12}\selectfont\color{inkSecondary}#3}\hfill{\fontsize{8.8}{12}\selectfont\color{inkSecondary}#4}\fi\par
+}
