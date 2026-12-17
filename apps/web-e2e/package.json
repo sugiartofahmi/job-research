@@ -1,0 +1,25 @@
+{
+	"name": "@app/web-e2e",
+	"version": "0.8.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"e2e": "playwright test",
+		"install-browsers": "playwright install --with-deps chromium",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@app/activity": "workspace:*",
+		"@app/contract": "workspace:*",
+		"@app/messages": "workspace:*",
+		"@app/permissions": "workspace:*",
+		"@app/schemas": "workspace:*",
+		"@playwright/test": "^1.65.2",
+		"typescript": "catalog:"
+	},
+	"dependencies": {
+		"ts-pattern": "catalog:",
+		"@app/api": "workspace:*",
+		"@app/web": "workspace:*"
+	}
+}

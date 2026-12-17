@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.moon/cache/
+.moon/docker/
+*.log
+.DS_Store
+coverage/
+apps/web/src/routeTree.gen.ts
+playwright-report/
+test-results/
+.turbo/
+.astro/

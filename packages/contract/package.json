@@ -1,0 +1,23 @@
+{
+	"name": "@app/contract",
+	"version": "0.8.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"build": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@app/schemas": "workspace:*",
+		"@mobily/ts-belt": "catalog:",
+		"@orpc/contract": "^1.17.3",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

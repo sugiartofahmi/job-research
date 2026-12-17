@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@app/components/theme.css";
+@plugin "@tailwindcss/typography";
+
+@layer base {
+	* {
+		@apply border-border;
+	}
+
+	body {
+		@apply bg-background text-foreground;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
+	}
+}
+
+@layer components {
+	button[aria-busy="true"]::before {
+		@apply size-4 animate-spin rounded-full border-2 border-current border-r-transparent;
+		content: "";
+		margin-inline-end: 0.5rem;
+	}
+
+	.prose pre[class*="language-"] {
+		@apply rounded-lg border bg-muted text-foreground;
+	}
+
+	.prose .token.comment,
+	.prose .token.prolog {
+		@apply text-muted-foreground italic;
+	}
+
+	.prose .token.keyword,
+	.prose .token.builtin,
+	.prose .token.important {
+		color: color-mix(in oklch, var(--chart-1) 60%, white);
+	}
+
+	.prose .token.string,
+	.prose .token.char,
+	.prose .token.attr-value {
+		color: var(--chart-2);
+	}
+
+	.prose .token.function,
+	.prose .token.class-name {
+		color: var(--chart-3);
+	}
+
+	.prose .token.number,
+	.prose .token.boolean,
+	.prose .token.constant {
+		color: color-mix(in oklch, var(--chart-5) 70%, white);
+	}
+}
+
+.prose :where(code):not(:where(pre *)) {
+	@apply rounded bg-muted px-1.5 py-0.5 font-medium;
+}
+
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+	content: none;
+}

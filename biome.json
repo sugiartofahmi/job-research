@@ -1,0 +1,125 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+	"vcs": {
+		"enabled": false,
+		"clientKind": "git",
+		"useIgnoreFile": false
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**/apps/api/scripts/**/*",
+			"**/apps/*/src/**/*",
+			"**/apps/web/index.html",
+			"**/apps/web/vite.config.ts",
+			"**/packages/*/src/**/*",
+			"**/packages/components/src/ui/**/*",
+			"**/packages/components/src/guard/**/*",
+			"**/packages/components/src/lib/**/*",
+			"**/apps/api-e2e/tests/**/*",
+			"**/apps/api-e2e/support/**/*",
+			"**/apps/api-e2e/vitest.config.ts",
+			"**/apps/api/vitest.config.ts",
+			"**/apps/web/vitest.config.ts",
+			"**/apps/web-e2e/tests/**/*",
+			"**/apps/web-e2e/support/**/*",
+			"**/apps/web-e2e/playwright.config.ts",
+			"**/apps/landing/*.config.ts",
+			"**/apps/landing/test/**/*",
+			"**/apps/landing/scripts/**/*",
+			"!**/apps/web/src/routeTree.gen.ts",
+			"!**/apps/web/src/styles.css"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": "off"
+			}
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended",
+			"suspicious": {
+				"noArrayIndexKey": "off"
+			},
+			"style": {
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"paths": {
+							"solid-js": {
+								"importNames": ["createEffect", "createRenderEffect"],
+								"message": "Effects live in @app/solid only: derive the value with a memo, read a Store, or use onSettled, which returns its cleanup."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double",
+			"semicolons": "always"
+		}
+	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
+	"markdown": {
+		"formatter": {
+			"enabled": false
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["**/packages/solid/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.astro"],
+			"linter": {
+				"rules": {
+					"correctness": {
+						"noUnusedVariables": "off",
+						"noUnusedImports": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": [
+				"**/apps/api/src/main.ts",
+				"**/apps/api/src/auth/infrastructure/**",
+				"**/apps/api/src/scripts/seed.ts",
+				"**/apps/api/src/*/infrastructure/**",
+				"**/apps/api/src/*/presentation/**"
+			],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noExplicitAny": "off"
+					},
+					"style": {
+						"noNonNullAssertion": "off"
+					}
+				}
+			}
+		}
+	]
+}

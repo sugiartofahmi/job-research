@@ -1,0 +1,45 @@
+{
+	"name": "@app/components",
+	"version": "0.8.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./guard/guard": "./src/guard/guard.tsx",
+		"./guard/permissions-provider": "./src/guard/permissions-provider.tsx",
+		"./guard/use-permissions": "./src/guard/use-permissions.ts",
+		"./hooks/use-mobile": "./src/hooks/use-mobile.ts",
+		"./lib/utils": "./src/lib/utils.ts",
+		"./skeleton/*": "./src/skeleton/*.tsx",
+		"./theme.css": "./theme.css",
+		"./ui/*": "./src/ui/*.tsx",
+		"./motion/motion-tokens": "./src/motion/motion-tokens.ts",
+		"./motion/*": "./src/motion/*.tsx"
+	},
+	"scripts": {
+		"build": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@app/permissions": "workspace:*",
+		"@app/solid": "workspace:*",
+		"@kobalte/core": "catalog:",
+		"@lucide/solid": "catalog:",
+		"@mobily/ts-belt": "catalog:",
+		"@solidjs/web": "catalog:",
+		"@tanstack/solid-store": "catalog:",
+		"@tanstack/store": "catalog:",
+		"class-variance-authority": "^0.7.1",
+		"clsx": "^2.1.1",
+		"motion": "catalog:",
+		"solid-js": "catalog:",
+		"tailwind-merge": "^3.7.3",
+		"ts-pattern": "catalog:"
+	},
+	"devDependencies": {
+		"@solidjs/testing-library": "catalog:",
+		"@solidjs/vite-plugin": "catalog:",
+		"jsdom": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

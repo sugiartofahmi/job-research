@@ -1,0 +1,9 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"include": ["src/**/*.ts", "src/**/*.tsx", "vitest.config.ts"],
+	"compilerOptions": {
+		"jsx": "preserve",
+		"jsxImportSource": "@solidjs/web",
+		"lib": ["ES2022", "DOM", "DOM.Iterable"]
+	}
+}

@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+dist
+**/dist
+**/.astro
+.git
+.moon/cache
+.moon/docker
+*.log
+**/.env
+**/.env.*
+!**/.env.example

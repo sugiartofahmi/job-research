@@ -1,0 +1,40 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+catalog:
+  "@kobalte/core": "^2.1.0"
+  "@lucide/solid": "^1.91.0"
+  "@mobily/ts-belt": "^3.13.1"
+  "@orpc/client": "^1.17.3"
+  "@solidjs/testing-library": "1.0.0-rc.2"
+  "@solidjs/vite-plugin": "^3.0.1"
+  "@solidjs/web": "^2.0.5"
+  "@tanstack/solid-store": "1.0.0-alpha.0"
+  "@tanstack/store": "^0.11.3"
+  "@types/node": "^26.6.11"
+  "@types/pg": "^8.15.6"
+  amqplib: "^2.4.3"
+  better-auth: "^1.7.30"
+  drizzle-kit: "^0.31.11"
+  drizzle-orm: "^0.45.4"
+  jose: "^6.3.0"
+  jsdom: "^31.0.1"
+  motion: "^14.14.0"
+  pg: "^8.23.1"
+  solid-js: "^2.0.5"
+  ts-pattern: "^5.9.2"
+  typescript: "^7.0.2"
+  vitest: "^5.1.2"
+  zod: "^4.6.7"
+
+allowBuilds:
+  core-js: true
+  esbuild: true
+  lefthook: true
+  lightningcss: true
+  msgpackr-extract: true
+  protobufjs: true
+
+patchedDependencies:
+  '@mobily/ts-belt@3.13.1': patches/@mobily__ts-belt@3.13.1.patch
