@@ -8,6 +8,13 @@
       "when": 1797518424969,
       "tag": "0000_smooth_plazm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797532324773,
+      "tag": "0001_chilly_tarot",
+      "breakpoints": true
     }
   ]
 }
