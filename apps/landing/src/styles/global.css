@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
 @import "@app/components/theme.css";
 @plugin "@tailwindcss/typography";
 
@@ -7,8 +8,12 @@
 		@apply border-border;
 	}
 
+	:root {
+		color-scheme: dark;
+	}
+
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-background text-foreground font-sans antialiased;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -16,6 +21,43 @@
 			scroll-behavior: smooth;
 		}
 	}
+}
+
+@utility navbar-pill {
+	background-color: rgba(14, 12, 21, 0.88);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.8);
+}
+
+@utility navbar-pill-scrolled {
+	background-color: rgba(11, 9, 18, 0.94);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.9);
+}
+
+@utility bg-spotlight-amethyst {
+	background-image: radial-gradient(
+		circle 900px at 50% -100px,
+		rgba(147, 51, 234, 0.16),
+		transparent 70%
+	);
+}
+
+@utility bg-purple-glow {
+	background-image: radial-gradient(
+		circle 500px at 50% 50%,
+		rgba(139, 92, 246, 0.14),
+		transparent 70%
+	);
+}
+
+@utility amethyst-laser {
+	background: linear-gradient(90deg, #6b21a8 0%, #a855f7 50%, #6b21a8 100%);
+	box-shadow:
+		0 0 16px rgba(168, 85, 247, 0.9),
+		0 0 32px rgba(168, 85, 247, 0.4);
 }
 
 @layer components {
@@ -56,13 +98,4 @@
 	.prose .token.constant {
 		color: color-mix(in oklch, var(--chart-5) 70%, white);
 	}
-}
-
-.prose :where(code):not(:where(pre *)) {
-	@apply rounded bg-muted px-1.5 py-0.5 font-medium;
-}
-
-.prose :where(code):not(:where(pre *))::before,
-.prose :where(code):not(:where(pre *))::after {
-	content: none;
 }

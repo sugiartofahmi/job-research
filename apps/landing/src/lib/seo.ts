@@ -1,7 +1,7 @@
 import { APP_MESSAGE, LANDING_MESSAGE } from "@app/messages";
 
 export const LANGUAGE = "en";
-export const THEME_COLOR = "#1a1a1a";
+export const THEME_COLOR = "#09080e";
 export const TWITTER_CARD = "summary";
 export const TITLE_SEPARATOR = " · ";
 

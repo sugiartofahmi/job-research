@@ -297,6 +297,9 @@ importers:
       '@astrojs/rss':
         specifier: ^4.0.20
         version: 4.0.20
+      '@fontsource-variable/geist':
+        specifier: ^5.3.0
+        version: 5.3.1
       '@mobily/ts-belt':
         specifier: 'catalog:'
         version: 3.13.1(patch_hash=089c2961d9dcaf34a971874c8717d7a961ff3c49d4508968d9c4dd22fab7300a)
@@ -361,6 +364,9 @@ importers:
       '@app/version':
         specifier: workspace:*
         version: link:../../packages/version
+      '@fontsource-variable/geist':
+        specifier: ^5.3.0
+        version: 5.3.1
       '@lucide/solid':
         specifier: 'catalog:'
         version: 1.91.0(solid-js@2.0.5)
@@ -531,6 +537,9 @@ importers:
       '@app/solid':
         specifier: workspace:*
         version: link:../solid
+      '@fontsource-variable/geist':
+        specifier: ^5.3.0
+        version: 5.3.1
       '@kobalte/core':
         specifier: 'catalog:'
         version: 2.1.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
@@ -1882,6 +1891,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -6254,6 +6266,8 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/geist@5.3.1': {}
 
   '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:

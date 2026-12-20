@@ -20,6 +20,7 @@
 		"@app/schemas": "workspace:*",
 		"@app/version": "workspace:*",
 		"@astrojs/rss": "^4.0.20",
+		"@fontsource-variable/geist": "^5.3.0",
 		"@mobily/ts-belt": "catalog:",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.3.5",

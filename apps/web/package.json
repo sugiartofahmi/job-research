@@ -19,6 +19,7 @@
 		"@app/schemas": "workspace:*",
 		"@app/solid": "workspace:*",
 		"@app/version": "workspace:*",
+		"@fontsource-variable/geist": "^5.3.0",
 		"@lucide/solid": "catalog:",
 		"@mobily/ts-belt": "catalog:",
 		"@orpc/client": "catalog:",
