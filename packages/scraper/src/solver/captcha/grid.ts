@@ -1,0 +1,15 @@
+export {
+	DEFAULT_MAX_GRID_DIM,
+	DEFAULT_MAX_TILES,
+	DEFAULT_MIN_TILES,
+	GRID_JSON_SCHEMA,
+	type TCaptchaGridSolveOptions,
+	type TCaptchaGridSolveResult,
+	type TGridBox,
+	type TGridSelection,
+	type TPoint,
+	buildGridInstruction,
+	cellsFromIndices,
+	parseGridSelection,
+	resolveGridArea,
+} from "../../domain/index.ts";

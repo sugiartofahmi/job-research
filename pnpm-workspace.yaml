@@ -29,6 +29,7 @@ catalog:
   zod: "^4.6.7"
 
 allowBuilds:
+  better-sqlite3: false
   core-js: true
   esbuild: true
   lefthook: true
