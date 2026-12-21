@@ -120,6 +120,18 @@ export const envSchema = z
 			blankAsUndefined,
 			z.string().min(32).optional(),
 		),
+		GEMINI_API_KEY: z.preprocess(
+			blankAsUndefined,
+			z.string().min(1).optional(),
+		),
+		SERPER_API_KEY: z.preprocess(
+			blankAsUndefined,
+			z.string().min(1).optional(),
+		),
+		SCRAPER_BROWSER_PATH: z.preprocess(
+			blankAsUndefined,
+			z.string().min(1).optional(),
+		),
 	})
 	.superRefine((env, context): void => {
 		authEnvRefine(env, context, env.NODE_ENV === NODE_ENV.PRODUCTION);
