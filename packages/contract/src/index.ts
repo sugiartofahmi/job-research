@@ -1,9 +1,14 @@
 import type { ContractRouterClient } from "@orpc/contract";
 import { activityContract } from "./activity.ts";
+import { applicationContract } from "./application.ts";
+import { creditContract } from "./credit.ts";
+import { cvTemplateContract } from "./cv-template.ts";
 import { healthContract } from "./health.ts";
 import { meContract } from "./me.ts";
 import { permissionContract } from "./permission.ts";
+import { profileContract } from "./profile.ts";
 import { roleContract } from "./role.ts";
+import { jobSearchContract } from "./job-search.ts";
 import { userContract } from "./user.ts";
 
 export { API_BASE_PATH, apiPathOf } from "./api-paths.ts";
@@ -22,6 +27,11 @@ export const appContract = {
 	role: roleContract,
 	permission: permissionContract,
 	activity: activityContract,
+	credit: creditContract,
+	cvTemplate: cvTemplateContract,
+	profile: profileContract,
+	jobSearch: jobSearchContract,
+	application: applicationContract,
 };
 
 export type TAppContract = typeof appContract;
