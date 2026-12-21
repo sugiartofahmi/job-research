@@ -3,6 +3,8 @@ export const LAYER = {
 	APPLICATION: "application",
 	INFRASTRUCTURE: "infrastructure",
 	PRESENTATION: "presentation",
+	JOBS: "jobs",
+	SCHEDULERS: "schedulers",
 } as const;
 
 export type TLayer = (typeof LAYER)[keyof typeof LAYER];
@@ -12,6 +14,8 @@ export const LAYER_MAY_IMPORT: Readonly<Record<TLayer, readonly TLayer[]>> = {
 	[LAYER.APPLICATION]: [LAYER.DOMAIN, LAYER.APPLICATION],
 	[LAYER.INFRASTRUCTURE]: [LAYER.DOMAIN, LAYER.INFRASTRUCTURE],
 	[LAYER.PRESENTATION]: [LAYER.DOMAIN, LAYER.APPLICATION, LAYER.PRESENTATION],
+	[LAYER.JOBS]: [LAYER.DOMAIN, LAYER.APPLICATION, LAYER.JOBS],
+	[LAYER.SCHEDULERS]: [LAYER.DOMAIN, LAYER.APPLICATION, LAYER.SCHEDULERS],
 };
 
 export const MODULE = {

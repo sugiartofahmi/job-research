@@ -106,12 +106,18 @@ importers:
       '@app/activity':
         specifier: workspace:*
         version: link:../../packages/activity
+      '@app/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@app/cache':
         specifier: workspace:*
         version: link:../../packages/cache
       '@app/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@app/cv-renderer':
+        specifier: workspace:*
+        version: link:../../packages/cv-renderer
       '@app/logger':
         specifier: workspace:*
         version: link:../../packages/logger
@@ -136,6 +142,12 @@ importers:
       '@app/schemas':
         specifier: workspace:*
         version: link:../../packages/schemas
+      '@app/scraper':
+        specifier: workspace:*
+        version: link:../../packages/scraper
+      '@app/serper':
+        specifier: workspace:*
+        version: link:../../packages/serper
       '@app/storage':
         specifier: workspace:*
         version: link:../../packages/storage
