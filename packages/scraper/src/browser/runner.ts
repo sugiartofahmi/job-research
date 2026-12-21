@@ -81,7 +81,7 @@ const isCookieMatchingHost = (
 };
 
 export const resolveDefaultCamoufoxPath = (): string => {
-	const environmentPath = process.env.SCRAPER_CAMOUFOX_PATH;
+	const environmentPath = process.env.SCRAPER_BROWSER_PATH;
 	const isEnvironmentPathString = typeof environmentPath === "string";
 	if (isEnvironmentPathString) {
 		const isExistingEnvironmentPath = fs.existsSync(environmentPath);
