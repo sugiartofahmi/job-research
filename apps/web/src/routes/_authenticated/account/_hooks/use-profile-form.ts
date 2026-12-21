@@ -1,5 +1,5 @@
 import { AUTH_MESSAGE } from "@app/messages";
-import { profileUpdateInputSchema } from "@app/schemas";
+import { authProfileUpdateInputSchema } from "@app/schemas";
 import { createForm } from "@app/solid/form";
 import { toast } from "solid-sonner";
 import { match, P } from "ts-pattern";
@@ -9,7 +9,7 @@ import { sessionRefresh } from "#/libs/auth/session.ts";
 import { useSession } from "#/libs/auth/use-session.ts";
 import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 
-type TProfileValues = z.input<typeof profileUpdateInputSchema>;
+type TProfileValues = z.input<typeof authProfileUpdateInputSchema>;
 
 export const useProfileForm = (): TFormHook<TProfileValues> => {
 	const session = useSession();
@@ -17,8 +17,8 @@ export const useProfileForm = (): TFormHook<TProfileValues> => {
 	const form = createForm<TProfileValues>(() => ({
 		defaultValues: { name: session()?.user.name ?? "" },
 		validators: {
-			onBlur: profileUpdateInputSchema,
-			onSubmit: profileUpdateInputSchema,
+			onBlur: authProfileUpdateInputSchema,
+			onSubmit: authProfileUpdateInputSchema,
 		},
 		onSubmit: async ({ value, formApi }) => {
 			const { error } = await authClient.updateUser({

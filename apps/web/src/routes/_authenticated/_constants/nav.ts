@@ -4,9 +4,14 @@ import { PERMISSION, type TPermission } from "@app/permissions";
 import type { LinkProps } from "@tanstack/solid-router";
 import {
 	Activity,
+	Briefcase,
+	Coins,
+	FileText,
 	KeyRound,
 	LayoutDashboard,
+	LayoutTemplate,
 	type LucideIcon,
+	Search,
 	Shield,
 	Users,
 } from "@lucide/solid";
@@ -31,12 +36,38 @@ export type TNavGroup = {
 	items: readonly TNavItem[];
 };
 
-const DASHBOARD_ITEM: TNavItem = {
-	to: "/dashboard",
-	label: NAV_MESSAGE.DASHBOARD,
-	permissions: [],
-	icon: LayoutDashboard,
-};
+const WORKSPACE_ITEMS: readonly TNavItem[] = [
+	{
+		to: "/dashboard",
+		label: NAV_MESSAGE.DASHBOARD,
+		permissions: [],
+		icon: LayoutDashboard,
+	},
+	{
+		to: "/job-search",
+		label: NAV_MESSAGE.JOB_SEARCH,
+		permissions: [PERMISSION.JOB_SEARCH_READ],
+		icon: Search,
+	},
+	{
+		to: "/applications",
+		label: NAV_MESSAGE.APPLICATIONS,
+		permissions: [PERMISSION.APPLICATION_READ],
+		icon: Briefcase,
+	},
+	{
+		to: "/profile",
+		label: NAV_MESSAGE.PROFILE,
+		permissions: [PERMISSION.PROFILE_READ],
+		icon: FileText,
+	},
+	{
+		to: "/credits",
+		label: NAV_MESSAGE.CREDITS,
+		permissions: [PERMISSION.CREDIT_READ],
+		icon: Coins,
+	},
+];
 
 const ADMINISTRATION_ITEMS: readonly TNavItem[] = [
 	{
@@ -63,10 +94,16 @@ const ADMINISTRATION_ITEMS: readonly TNavItem[] = [
 		permissions: [PERMISSION.ACTIVITY_READ],
 		icon: Activity,
 	},
+	{
+		to: "/cv-templates",
+		label: NAV_MESSAGE.CV_TEMPLATES,
+		permissions: [PERMISSION.CV_TEMPLATE_READ],
+		icon: LayoutTemplate,
+	},
 ];
 
 export const NAV_GROUPS: readonly TNavGroup[] = [
-	{ label: NAV_MESSAGE.GROUP_WORKSPACE, items: [DASHBOARD_ITEM] },
+	{ label: NAV_MESSAGE.GROUP_WORKSPACE, items: WORKSPACE_ITEMS },
 	{ label: NAV_MESSAGE.GROUP_ADMINISTRATION, items: ADMINISTRATION_ITEMS },
 ];
 
