@@ -5,6 +5,7 @@ import type { TActivityRepo } from "@app/activity";
 import type { TMailer } from "@app/mail";
 import { ROLE } from "@app/permissions";
 import { ACTIVITY_ACTION, ACTIVITY_RESOURCE_TYPE } from "@app/activity";
+import type { TCreditRepo } from "#/credit/index.ts";
 import type { TDb } from "#/platform/db/client.ts";
 import { dbActiveProxy } from "#/platform/db/transaction.ts";
 import { match, P } from "ts-pattern";
@@ -21,6 +22,7 @@ import { originsOf } from "#/platform/http/origins.ts";
 type TCreateAuthOptions = {
 	db: TDb;
 	activityRepo: TActivityRepo;
+	creditRepo: TCreditRepo;
 	mailer: TMailer;
 	permissionsFor: (role: string) => Promise<readonly string[]>;
 };
@@ -49,6 +51,7 @@ export type TAuth = Auth<TAuthOptions>;
 export const authCreate = (deps: TCreateAuthOptions): TAuth => {
 	const events = authEventsOf({
 		activityRepo: deps.activityRepo,
+		creditRepo: deps.creditRepo,
 		mailer: deps.mailer,
 		webOrigin: env.WEB_ORIGIN,
 	});

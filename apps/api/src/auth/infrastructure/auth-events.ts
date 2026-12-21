@@ -13,13 +13,20 @@ import {
 	twoFactorOffMailBuild,
 	type TMailer,
 } from "@app/mail";
+import { Effect } from "effect";
 import { webPathOf } from "@app/contract";
 import { APP_MESSAGE } from "@app/messages";
+import {
+	CreditRepo,
+	creditSignupBonus,
+	type TCreditRepo,
+} from "#/credit/index.ts";
 import { logger } from "#/platform/observability/logger.ts";
 
 const FORGOT_PASSWORD_PATH = "/forgot-password";
 const ACCOUNT_PATH = "/account";
 const AUTH_EVENT_FAILED = "auth.event.record_failed";
+const AUTH_SIGNUP_BONUS_FAILED = "auth.event.signup_bonus_failed";
 
 export type TAuthEventUser = {
 	id: string;
@@ -29,6 +36,7 @@ export type TAuthEventUser = {
 
 type TAuthEventsDeps = {
 	activityRepo: TActivityRepo;
+	creditRepo: TCreditRepo;
 	mailer: TMailer;
 	webOrigin: string;
 };
@@ -59,6 +67,25 @@ export const authEventsOf = (deps: TAuthEventsDeps): TAuthEvents => {
 				err: cause,
 			});
 		});
+
+	const grantSignupBonus = (userId: string): Promise<void> => {
+		const bonusEffect = creditSignupBonus(userId);
+		const providedEffect = Effect.provideService(
+			bonusEffect,
+			CreditRepo,
+			deps.creditRepo,
+		);
+		return Effect.runPromise(providedEffect).then(
+			(): void => undefined,
+			(cause: unknown): void => {
+				logger.error({
+					event: AUTH_SIGNUP_BONUS_FAILED,
+					userId,
+					err: cause,
+				});
+			},
+		);
+	};
 
 	const userEntry = (
 		action: TActivityEntry["action"],
@@ -97,7 +124,10 @@ export const authEventsOf = (deps: TAuthEventsDeps): TAuthEvents => {
 	});
 
 	return {
-		signedUp: (user) => record(userEntry(ACTIVITY_ACTION.USER_SIGN_UP, user)),
+		signedUp: async (user): Promise<void> => {
+			await record(userEntry(ACTIVITY_ACTION.USER_SIGN_UP, user));
+			await grantSignupBonus(user.id);
+		},
 		signInFailed: (email) =>
 			record({
 				actorId: null,

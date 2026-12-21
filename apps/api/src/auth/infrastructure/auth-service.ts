@@ -9,6 +9,7 @@ import { authCreate, type TAuth } from "#/auth/infrastructure/better-auth.ts";
 import { DbService } from "#/platform/db/db-service.ts";
 import type { TActivityEntry, TActivityRepo } from "@app/activity";
 import { ActivityRecorder } from "#/shared/activity-recorder.ts";
+import { CreditRepo } from "#/credit/index.ts";
 import { CustomRoleRepo } from "#/role/index.ts";
 import { MailService } from "#/platform/mail/mailer.ts";
 import type { TServiceId } from "#/shared/service-id.ts";
@@ -29,6 +30,7 @@ export const authServiceLayer = Layer.effect(
 	Effect.gen(function* () {
 		const { db } = yield* DbService;
 		const customRoleRepo = yield* CustomRoleRepo;
+		const creditRepo = yield* CreditRepo;
 		const { mailer } = yield* MailService;
 		const recorder = yield* ActivityRecorder;
 
@@ -45,7 +47,13 @@ export const authServiceLayer = Layer.effect(
 				),
 			);
 
-		const auth = authCreate({ db, activityRepo, mailer, permissionsFor });
+		const auth = authCreate({
+			db,
+			activityRepo,
+			creditRepo,
+			mailer,
+			permissionsFor,
+		});
 
 		const sessionBuild = (
 			user: Pick<TSessionUser, "id" | "email" | "name">,
