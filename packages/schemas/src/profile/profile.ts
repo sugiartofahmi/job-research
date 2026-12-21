@@ -102,7 +102,7 @@ export const profileCertificationSchema = z.object({
 export type TProfileCertification = z.infer<typeof profileCertificationSchema>;
 
 export const cvContentSchema = z.object({
-	fullName: z.string().trim().min(1),
+	fullName: z.string().trim(),
 	headline: z.string().trim(),
 	email: z.string().trim(),
 	phone: z.string().trim(),
