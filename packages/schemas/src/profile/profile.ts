@@ -118,3 +118,42 @@ export const cvContentSchema = z.object({
 });
 
 export type TCvContent = z.infer<typeof cvContentSchema>;
+
+export const userProfileSchema = z.object({
+	id: z.uuid(),
+	userId: z.string().min(1),
+	fullName: z.string().nullable(),
+	headline: z.string().nullable(),
+	summary: z.string().nullable(),
+	location: z.string().nullable(),
+	phone: z.string().nullable(),
+	email: z.string().nullable(),
+	linkedinUrl: z.string().nullable(),
+	portfolioUrl: z.string().nullable(),
+	cvContent: cvContentSchema,
+	rawCvFileKey: z.string().nullable(),
+	defaultCvTemplateId: z.uuid().nullable(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+});
+export type TUserProfile = z.infer<typeof userProfileSchema>;
+
+export const profileUpdateInputSchema = z.object({
+	fullName: z.string().trim().max(200).nullable().optional(),
+	headline: z.string().trim().max(250).nullable().optional(),
+	summary: z.string().trim().max(4000).nullable().optional(),
+	location: z.string().trim().max(200).nullable().optional(),
+	phone: z.string().trim().max(60).nullable().optional(),
+	email: z.email().nullable().optional(),
+	linkedinUrl: z.url().nullable().optional(),
+	portfolioUrl: z.url().nullable().optional(),
+	cvContent: cvContentSchema.optional(),
+	defaultCvTemplateId: z.uuid().nullable().optional(),
+});
+export type TProfileUpdateInput = z.infer<typeof profileUpdateInputSchema>;
+
+export const profileParseCvInputSchema = z.object({
+	pdfBase64: z.string().min(1),
+	fileName: z.string().trim().min(1).max(255).optional(),
+});
+export type TProfileParseCvInput = z.infer<typeof profileParseCvInputSchema>;

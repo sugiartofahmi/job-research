@@ -16,3 +16,36 @@ export const jobSearchResultItemSchema = z.object({
 });
 
 export type TJobSearchResultItem = z.infer<typeof jobSearchResultItemSchema>;
+
+import { paginated, paginationSchema } from "../shared/pagination.ts";
+
+export const jobSearchIdInputSchema = z.object({
+	id: z.uuid(),
+});
+export type TJobSearchIdInput = z.infer<typeof jobSearchIdInputSchema>;
+
+export const jobSearchCreateInputSchema = z.object({
+	query: z.string().trim().min(1).max(300),
+	location: z.string().trim().min(1).max(150).optional(),
+	filters: jobSearchFiltersSchema.optional(),
+});
+export type TJobSearchCreateInput = z.infer<typeof jobSearchCreateInputSchema>;
+
+export const jobSearchSchema = z.object({
+	id: z.uuid(),
+	userId: z.string().min(1),
+	query: z.string(),
+	location: z.string().nullable(),
+	filters: jobSearchFiltersSchema,
+	results: z.array(jobSearchResultItemSchema),
+	resultCount: z.number().int().min(0),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+});
+export type TJobSearch = z.infer<typeof jobSearchSchema>;
+
+export const jobSearchListInputSchema = paginationSchema;
+export type TJobSearchListInput = z.infer<typeof jobSearchListInputSchema>;
+
+export const jobSearchListSchema = paginated(jobSearchSchema);
+export type TJobSearchList = z.infer<typeof jobSearchListSchema>;

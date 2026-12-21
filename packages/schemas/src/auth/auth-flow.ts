@@ -54,14 +54,16 @@ export const verifyEmailSearchSchema = z.object({
 });
 export type TVerifyEmailSearch = z.infer<typeof verifyEmailSearchSchema>;
 
-export const profileUpdateInputSchema = z.object({
+export const authProfileUpdateInputSchema = z.object({
 	name: z
 		.string()
 		.trim()
 		.min(1, VALIDATION_MESSAGE.NAME_REQUIRED)
 		.max(NAME_MAX),
 });
-export type TProfileUpdateInput = z.infer<typeof profileUpdateInputSchema>;
+export type TAuthProfileUpdateInput = z.infer<
+	typeof authProfileUpdateInputSchema
+>;
 
 export const twoFactorSearchSchema = z.object({
 	redirect: z.string().optional(),
