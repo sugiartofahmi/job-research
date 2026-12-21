@@ -10,6 +10,18 @@ export const PERMISSION_LABEL = {
 	"role:update": "Edit roles",
 	"role:delete": "Delete roles",
 	"activity:read": "View the activity log",
+	"profile:read": "View profile",
+	"profile:update": "Update profile",
+	"job_search:read": "View job searches",
+	"job_search:create": "Create job searches",
+	"application:read": "View applications",
+	"application:create": "Create applications",
+	"application:update": "Update applications",
+	"application:delete": "Delete applications",
+	"credit:read": "View credits",
+	"credit:adjust": "Adjust credits",
+	"cv_template:read": "View CV templates",
+	"cv_template:manage": "Manage CV templates",
 } as const satisfies Record<TPermission, string>;
 
 export const ROLE_LABEL = {
