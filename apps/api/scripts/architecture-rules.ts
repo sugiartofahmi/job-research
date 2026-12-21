@@ -16,9 +16,14 @@ export const LAYER_MAY_IMPORT: Readonly<Record<TLayer, readonly TLayer[]>> = {
 
 export const MODULE = {
 	ACTIVITY: "activity",
+	APPLICATION: "application",
 	AUTH: "auth",
+	CREDIT: "credit",
+	CV_TEMPLATE: "cv-template",
 	HEALTH: "health",
+	JOB_SEARCH: "job-search",
 	PERMISSION: "permission",
+	PROFILE: "profile",
 	ROLE: "role",
 	USER: "user",
 } as const;
@@ -28,9 +33,19 @@ export type TModule = (typeof MODULE)[keyof typeof MODULE];
 export const MODULE_MAY_IMPORT: Readonly<Record<TModule, readonly TModule[]>> =
 	{
 		[MODULE.ACTIVITY]: [],
-		[MODULE.AUTH]: [MODULE.ACTIVITY, MODULE.ROLE],
+		[MODULE.APPLICATION]: [
+			MODULE.CREDIT,
+			MODULE.CV_TEMPLATE,
+			MODULE.PROFILE,
+			MODULE.JOB_SEARCH,
+		],
+		[MODULE.AUTH]: [MODULE.ACTIVITY, MODULE.CREDIT, MODULE.ROLE],
+		[MODULE.CREDIT]: [],
+		[MODULE.CV_TEMPLATE]: [],
 		[MODULE.HEALTH]: [],
+		[MODULE.JOB_SEARCH]: [MODULE.CREDIT],
 		[MODULE.PERMISSION]: [],
+		[MODULE.PROFILE]: [MODULE.CREDIT, MODULE.CV_TEMPLATE],
 		[MODULE.ROLE]: [],
 		[MODULE.USER]: [MODULE.AUTH, MODULE.ROLE],
 	};
