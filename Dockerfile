@@ -20,10 +20,20 @@ ARG LANDING_SITE_URL
 COPY . .
 RUN pnpm --filter @app/web build && pnpm --filter @app/landing build
 
-FROM manifests AS production-deps
-RUN pnpm install --frozen-lockfile --prod --no-optional --filter-prod "@app/api..."
+FROM node:24.22.1-slim AS production-deps
+ENV PNPM_HOME=/pnpm
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable && corepack prepare pnpm@11.6.0 --activate
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
+COPY apps/api/package.json apps/api/
+COPY apps/landing/package.json apps/landing/
+COPY apps/web/package.json apps/web/
+COPY packages ./packages
+RUN pnpm install --frozen-lockfile --prod --filter-prod "@app/api..."
 
-FROM node:24.22.1-alpine AS api
+FROM node:24.22.1-slim AS api
 ENV NODE_ENV=production
 ENV WEB_DIST_PATH=/app/apps/web/dist
 ENV LANDING_DIST_PATH=/app/apps/landing/dist
@@ -49,7 +59,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   ca-certificates \
   curl \
   fonts-liberation \
-  libasound2t64 \
+  libasound2 \
   libcairo2 \
   libdbus-glib-1-2 \
   libfontconfig1 \
