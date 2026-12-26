@@ -8,4 +8,5 @@ export const ERROR_TAG = {
 	AUTH: "EAuth",
 	QUEUE: "EQueue",
 	STORAGE: "EStorage",
+	INTERNAL: "EInternal",
 } as const;

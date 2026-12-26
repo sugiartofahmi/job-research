@@ -21,11 +21,10 @@ describe("roleUpdate", () => {
 		const mocks = mocksBuild(row, {});
 
 		const error = await Effect.runPromise(
-			roleUpdate(
-				{ ...input, key: ROLE.MEMBER },
-				ACTOR_ID,
-				ADMIN_AUTHORITY,
-			).pipe(Effect.provide(layerBuild(mocks)), Effect.flip),
+			roleUpdate({ ...input, key: ROLE.USER }, ACTOR_ID, ADMIN_AUTHORITY).pipe(
+				Effect.provide(layerBuild(mocks)),
+				Effect.flip,
+			),
 		);
 
 		expect(error).toBeInstanceOf(EBadRequest);

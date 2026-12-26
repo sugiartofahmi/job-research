@@ -64,3 +64,23 @@ export const stringListParse = (value: string): readonly string[] =>
 		const trimmed = item.trim();
 		return trimmed === "" ? undefined : trimmed;
 	});
+
+export const geminiApiKeysResolve = (
+	apiKey?: string,
+	apiKeys?: string,
+): readonly string[] => {
+	const hasSingleKey = !!apiKey;
+	const singleParts = hasSingleKey ? apiKey.split(",") : [];
+	const hasExtraKeys = !!apiKeys;
+	const extraParts = hasExtraKeys ? apiKeys.split(",") : [];
+	const rawItems = [...singleParts, ...extraParts];
+	const uniqueKeys = new Set<string>();
+	for (const rawItem of rawItems) {
+		const trimmedItem = rawItem.trim();
+		const hasTrimmed = trimmedItem.length > 0;
+		if (hasTrimmed) {
+			uniqueKeys.add(trimmedItem);
+		}
+	}
+	return Array.from(uniqueKeys);
+};

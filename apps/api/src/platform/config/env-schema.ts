@@ -124,6 +124,10 @@ export const envSchema = z
 			blankAsUndefined,
 			z.string().min(1).optional(),
 		),
+		GEMINI_API_KEYS: z.preprocess(
+			blankAsUndefined,
+			z.string().min(1).optional(),
+		),
 		SERPER_API_KEY: z.preprocess(
 			blankAsUndefined,
 			z.string().min(1).optional(),

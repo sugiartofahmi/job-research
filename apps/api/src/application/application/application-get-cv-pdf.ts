@@ -14,14 +14,14 @@ import {
 	StorageService,
 	type TStorageServiceId,
 } from "#/platform/storage/storage-service.ts";
-import { type EDatabase, ENotFound, EStorage } from "#/shared/errors.ts";
+import { type EDatabase, EInternal, ENotFound } from "#/shared/errors.ts";
 
 export const applicationGetCvPdf = Effect.fn("applicationGetCvPdf")(function* (
 	userId: string,
 	input: TApplicationIdInput,
 ): Effect.fn.Return<
 	TApplicationCvPdfOutput,
-	ENotFound | EDatabase | EStorage,
+	ENotFound | EDatabase | EInternal,
 	TApplicationRepoId | TStorageServiceId
 > {
 	const applicationRepo = yield* ApplicationRepo;
@@ -53,7 +53,7 @@ export const applicationGetCvPdf = Effect.fn("applicationGetCvPdf")(function* (
 				pdfFilePath,
 			};
 			logger.error(logMeta, APPLICATION_LOG_EVENT.CV_PDF_URL_FAILED);
-			return new EStorage({ cause });
+			return new EInternal({ cause });
 		},
 	});
 

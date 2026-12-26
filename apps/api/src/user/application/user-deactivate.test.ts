@@ -29,11 +29,11 @@ const USER_ID = "11111111-1111-4111-8111-111111111111";
 
 const row: TUserRow = {
 	id: USER_ID,
-	name: "Member",
-	email: "member@test.app",
+	name: "User",
+	email: "user@test.app",
 	emailVerified: true,
 	image: null,
-	role: ROLE.MEMBER,
+	role: ROLE.USER,
 	deactivatedAt: new Date("2026-01-02T00:00:00Z"),
 	twoFactorEnabled: false,
 	createdAt: new Date("2026-01-01T00:00:00Z"),

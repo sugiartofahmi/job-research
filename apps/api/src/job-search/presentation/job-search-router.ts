@@ -2,6 +2,7 @@ import { PERMISSION } from "@app/permissions";
 import { jobSearchCreate } from "#/job-search/application/job-search-create.ts";
 import { jobSearchGet } from "#/job-search/application/job-search-get.ts";
 import { jobSearchList } from "#/job-search/application/job-search-list.ts";
+import { jobSearchOptions } from "#/job-search/application/job-search-options.ts";
 import { implementer, permissionGuarded } from "#/platform/orpc/implementer.ts";
 import { effectRun } from "#/platform/orpc/run-effect.ts";
 
@@ -12,6 +13,10 @@ const jobSearchRouter = implementer.jobSearch.router({
 			return effectRun(context.runtime, program);
 		},
 	),
+
+	options: permissionGuarded(
+		PERMISSION.JOB_SEARCH_READ,
+	).jobSearch.options.handler(() => jobSearchOptions()),
 
 	get: permissionGuarded(PERMISSION.JOB_SEARCH_READ).jobSearch.get.handler(
 		({ input, context }) => {

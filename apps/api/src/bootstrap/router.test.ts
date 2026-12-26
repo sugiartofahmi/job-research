@@ -51,7 +51,7 @@ const PUBLIC_PROCEDURES: readonly string[] = ["health.check"];
 const SESSION_ONLY_PROCEDURES: readonly string[] = ["me.get"];
 
 const SESSION: TSession = {
-	user: { id: "u1", email: "a@b.test", name: "A", role: "viewer" },
+	user: { id: "u1", email: "a@b.test", name: "A", role: "user" },
 	permissions: [],
 };
 

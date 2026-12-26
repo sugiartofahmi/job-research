@@ -12,6 +12,8 @@ export const toJobSearchDto = (record: TJobSearchRecord): TJobSearch => {
 		filters: record.filters,
 		results: [...record.results],
 		resultCount: record.resultCount,
+		status: record.status,
+		errorMessage: record.errorMessage,
 		createdAt: createdAtIso,
 		updatedAt: updatedAtIso,
 	};

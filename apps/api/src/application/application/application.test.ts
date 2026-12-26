@@ -7,6 +7,7 @@ import {
 	CREDIT_COST,
 	CREDIT_INITIAL_BALANCE,
 	CV_TEMPLATE_KEY,
+	JOB_SEARCH_STATUS,
 	type TCvContent,
 } from "@app/schemas";
 import type { ConfirmChannel } from "amqplib";
@@ -71,9 +72,9 @@ import {
 import {
 	EBadRequest,
 	EConflict,
+	EInternal,
 	ENotFound,
 	EQueue,
-	EStorage,
 } from "#/shared/errors.ts";
 
 const USER_ID = "user-1";
@@ -170,6 +171,8 @@ const createFakeEnv = (options?: {
 				},
 			],
 			resultCount: 2,
+			status: JOB_SEARCH_STATUS.COMPLETED,
+			errorMessage: null,
 			createdAt: FIXED_DATE,
 			updatedAt: FIXED_DATE,
 		},
@@ -568,6 +571,11 @@ const createFakeEnv = (options?: {
 
 	const jobSearchRepo = JobSearchRepo.of({
 		insert: () => Effect.sync(() => jobSearches[0] as TJobSearchRecord),
+		findById: (id) =>
+			Effect.sync(() => {
+				const found = jobSearches.find((item) => item.id === id);
+				return found ? { ...found } : null;
+			}),
 		findByIdForUser: (id, userId) =>
 			Effect.sync(() => {
 				const found = jobSearches.find(
@@ -576,6 +584,10 @@ const createFakeEnv = (options?: {
 				return found ? { ...found } : null;
 			}),
 		listByUser: () => Effect.succeed({ items: [], total: 0 }),
+		markProcessing: () => Effect.succeed(null),
+		markCompleted: () => Effect.succeed(null),
+		markFailed: () => Effect.succeed(null),
+		findByStatusAndUpdatedBefore: () => Effect.succeed([]),
 	});
 
 	const fakeChannel = {
@@ -920,6 +932,24 @@ describe("application use-cases", () => {
 		const missingCvError = await Effect.runPromise(missingCvEffect);
 		expect(missingCvError).toBeInstanceOf(EBadRequest);
 
+		const compileFailFake = createFakeEnv({
+			initialApplications: [makeSampleRecord({ id: makeUuid(1) })],
+		});
+		const compileFailEffect = applicationRecompileCv({
+			userId: USER_ID,
+			input: { id: makeUuid(1) },
+			deps: {
+				compilePdf: async () => {
+					throw new Error("pdflatex exited with status 1");
+				},
+			},
+		}).pipe(Effect.provide(compileFailFake.layer), Effect.flip);
+		const compileFailError = await Effect.runPromise(compileFailEffect);
+		expect(compileFailError).toBeInstanceOf(EInternal);
+		expect(compileFailFake.applications[0]?.cv?.status).toBe(
+			APPLICATION_CV_STATUS.FAILED,
+		);
+
 		const uploadFailFake = createFakeEnv({
 			initialApplications: [makeSampleRecord({ id: makeUuid(1) })],
 			storagePutShouldFail: true,
@@ -930,7 +960,7 @@ describe("application use-cases", () => {
 			deps: { compilePdf: async () => fakePdf },
 		}).pipe(Effect.provide(uploadFailFake.layer), Effect.flip);
 		const uploadFailError = await Effect.runPromise(uploadFailEffect);
-		expect(uploadFailError).toBeInstanceOf(EStorage);
+		expect(uploadFailError).toBeInstanceOf(EInternal);
 		expect(uploadFailFake.applications[0]?.cv?.status).toBe(
 			APPLICATION_CV_STATUS.FAILED,
 		);
@@ -956,6 +986,16 @@ describe("application use-cases", () => {
 		}).pipe(Effect.provide(noPdfFake.layer), Effect.flip);
 		const missingPdfError = await Effect.runPromise(missingPdfEffect);
 		expect(missingPdfError).toBeInstanceOf(ENotFound);
+
+		const urlFailFake = createFakeEnv({
+			initialApplications: [makeSampleRecord({ id: makeUuid(1) })],
+			storageGetUrlShouldFail: true,
+		});
+		const urlFailEffect = applicationGetCvPdf(USER_ID, {
+			id: makeUuid(1),
+		}).pipe(Effect.provide(urlFailFake.layer), Effect.flip);
+		const urlFailError = await Effect.runPromise(urlFailEffect);
+		expect(urlFailError).toBeInstanceOf(EInternal);
 	});
 
 	it("remove deletes application and notes CRUD lists, adds, and deletes notes", async () => {

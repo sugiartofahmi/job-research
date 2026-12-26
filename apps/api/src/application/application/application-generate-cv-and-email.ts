@@ -3,6 +3,7 @@ import { cvContentSchema, type TCvContent } from "@app/schemas";
 import { z } from "zod";
 import type { TExtractedJob } from "#/application/application/application-extract-job-posting.ts";
 import { env } from "#/platform/config/env.ts";
+import { geminiApiKeysResolve } from "#/platform/config/env-parsers.ts";
 
 export const generatedCvAndEmailSchema = z.object({
 	cvContent: cvContentSchema,
@@ -34,11 +35,12 @@ const GENERATE_CV_AND_EMAIL_SYSTEM_PROMPT = [
 ].join("\n");
 
 export const createApplicationAiProvider = (): TAiProvider => {
-	const apiKey = env.GEMINI_API_KEY;
-	const hasApiKey = !!apiKey;
+	const apiKeys = geminiApiKeysResolve(env.GEMINI_API_KEY, env.GEMINI_API_KEYS);
+	const primaryApiKey = apiKeys[0];
+	const hasApiKey = !!primaryApiKey;
 	if (hasApiKey) {
 		return buildAiProvider({
-			gemini: { apiKey },
+			gemini: { apiKey: primaryApiKey, apiKeys },
 		});
 	}
 	return buildAiProvider();

@@ -15,19 +15,15 @@ const renderedFor = (
 };
 
 describe("ownershipWhere", () => {
-	it("lets a superadmin see every row", (): void => {
-		expect(renderedFor(ROLE.SUPERADMIN)).toBeUndefined();
+	it("lets an admin see every row", (): void => {
+		expect(renderedFor(ROLE.ADMIN)).toBeUndefined();
 	});
 
-	it("restricts an admin to the rows they authored", (): void => {
-		const rendered = renderedFor(ROLE.ADMIN);
+	it("restricts a user and a custom role to the rows they authored", (): void => {
+		const rendered = renderedFor(ROLE.USER);
 
 		expect(rendered?.sql).toContain("actor_id");
 		expect(rendered?.params).toEqual([ACTOR_ID]);
-	});
-
-	it("restricts a member and a custom role the same way", (): void => {
-		expect(renderedFor(ROLE.MEMBER)?.params).toEqual([ACTOR_ID]);
 		expect(renderedFor("reviewer")?.params).toEqual([ACTOR_ID]);
 	});
 });

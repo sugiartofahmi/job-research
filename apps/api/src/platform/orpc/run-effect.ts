@@ -41,6 +41,7 @@ const toORPCError = (error: TDomainError): ORPCError<string, undefined> =>
 					ERROR_TAG.AUTH,
 					ERROR_TAG.QUEUE,
 					ERROR_TAG.STORAGE,
+					ERROR_TAG.INTERNAL,
 				),
 			},
 			(): ORPCError<string, undefined> =>

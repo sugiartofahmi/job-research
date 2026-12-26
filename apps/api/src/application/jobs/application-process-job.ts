@@ -1,8 +1,11 @@
+import { AI_ERROR_CODE, AiError } from "@app/ai";
 import type { TCacheClient } from "@app/cache";
 import { createTexCompiler, renderCvTex } from "@app/cv-renderer";
 import type { TLogger } from "@app/logger";
+import { JOB_RETRY_DEFAULT } from "@app/queue";
 import {
 	APPLICATION_CV_STATUS,
+	APPLICATION_STATUS,
 	CREDIT_COST,
 	CREDIT_REFERENCE_TYPE,
 	CV_TEMPLATE_KEY,
@@ -28,6 +31,7 @@ import {
 } from "#/application/application/application-generate-cv-and-email.ts";
 import {
 	ApplicationRepo,
+	type TApplicationRecord,
 	type TApplicationRepoId,
 } from "#/application/domain/application.ts";
 import { creditRefund, type TCreditRepoId } from "#/credit/index.ts";
@@ -65,6 +69,8 @@ export type TApplicationProcessDeps = {
 	readonly compileTexToPdf: (texSource: string) => Promise<Buffer>;
 	readonly renderCvTex?: TRenderCvTexFn;
 	readonly logger?: TApplicationProcessLogger;
+	readonly attempt?: number;
+	readonly maxAttempts?: number;
 };
 
 export type TApplicationProcessJobDeps = {
@@ -74,14 +80,8 @@ export type TApplicationProcessJobDeps = {
 	readonly compileTexToPdf?: (texSource: string) => Promise<Buffer>;
 	readonly renderCvTex?: TRenderCvTexFn;
 	readonly logger?: TApplicationProcessLogger;
-};
-
-const toErrorMessage = (cause: unknown): string => {
-	const isErrorInstance = cause instanceof Error;
-	if (isErrorInstance) {
-		return cause.message;
-	}
-	return String(cause);
+	readonly attempt?: number;
+	readonly maxAttempts?: number;
 };
 
 const toProfileCvContent = (profile: TProfileRecord): TCvContent => ({
@@ -213,25 +213,107 @@ export const createApplicationScraper = (
 	});
 };
 
-export const applicationProcessExecute = (
-	applicationId: string,
-	deps: TApplicationProcessDeps,
-): Effect.Effect<void, never, TApplicationProcessServices> =>
-	Effect.gen(function* () {
-		const log = deps.logger ?? logger;
-		const applicationRepo = yield* ApplicationRepo;
+const DEFAULT_JOB_ATTEMPT = 1;
+const TRANSIENT_AI_HTTP_STATUSES = new Set([429, 502, 503, 504]);
 
-		const claimEffect = applicationRepo.markProcessing(applicationId);
+const isTransientAiError = (cause: unknown): cause is AiError => {
+	const isAiError = cause instanceof AiError;
+	if (!isAiError) {
+		return false;
+	}
+	const isRateLimited = cause.code === AI_ERROR_CODE.RATE_LIMITED;
+	const isTimeout = cause.code === AI_ERROR_CODE.TIMEOUT;
+	const statusCode = cause.statusCode;
+	const hasStatusCode = statusCode !== undefined;
+	const isTransientStatus =
+		hasStatusCode && TRANSIENT_AI_HTTP_STATUSES.has(statusCode);
+	return isRateLimited || isTimeout || isTransientStatus;
+};
+
+type TClaimApplicationInput = {
+	readonly applicationId: string;
+	readonly isRetryAttempt: boolean;
+	readonly log: TApplicationProcessLogger;
+};
+
+type TClaimApplicationResult =
+	| { readonly ok: true; readonly claimed: TApplicationRecord | null }
+	| { readonly ok: false; readonly claimed: null };
+
+const claimOrFindApplication = (
+	input: TClaimApplicationInput,
+): Effect.Effect<TClaimApplicationResult, never, TApplicationRepoId> =>
+	Effect.gen(function* () {
+		const applicationRepo = yield* ApplicationRepo;
+		const claimEffect = applicationRepo.markProcessing(input.applicationId);
 		const mappedClaim = Effect.map(claimEffect, (claimed) => ({
 			ok: true as const,
 			claimed,
 		}));
 		const handledClaim = Effect.catch(mappedClaim, (cause) => {
-			const logMeta = { err: cause, applicationId };
-			log.error(logMeta, "application.claim.failed");
+			const logMeta = { err: cause, applicationId: input.applicationId };
+			input.log.error(logMeta, "application.claim.failed");
 			return Effect.succeed({ ok: false as const, claimed: null });
 		});
 		const claimResult = yield* handledClaim;
+
+		const isClaimFailed = !claimResult.ok;
+		if (isClaimFailed) {
+			return claimResult;
+		}
+
+		const hasClaimed = !!claimResult.claimed;
+		if (hasClaimed) {
+			return claimResult;
+		}
+
+		const isInitialAttempt = !input.isRetryAttempt;
+		if (isInitialAttempt) {
+			return { ok: true as const, claimed: null };
+		}
+
+		const findEffect = applicationRepo.findById(input.applicationId);
+		const mappedFind = Effect.map(findEffect, (found) => ({
+			ok: true as const,
+			found,
+		}));
+		const handledFind = Effect.catch(mappedFind, (cause) => {
+			const logMeta = { err: cause, applicationId: input.applicationId };
+			input.log.error(logMeta, "application.claim.failed");
+			return Effect.succeed({ ok: false as const, found: null });
+		});
+		const findResult = yield* handledFind;
+		const isFindFailed = !findResult.ok;
+		if (isFindFailed) {
+			return { ok: false as const, claimed: null };
+		}
+
+		const existingRecord = findResult.found;
+		const isExistingStatusProcessing =
+			existingRecord?.status === APPLICATION_STATUS.PROCESSING;
+		const isExistingProcessing = !!existingRecord && isExistingStatusProcessing;
+		return {
+			ok: true as const,
+			claimed: isExistingProcessing ? existingRecord : null,
+		};
+	});
+
+export const applicationProcessExecute = (
+	applicationId: string,
+	deps: TApplicationProcessDeps,
+): Effect.Effect<void, AiError, TApplicationProcessServices> =>
+	Effect.gen(function* () {
+		const log = deps.logger ?? logger;
+		const attempt = deps.attempt ?? DEFAULT_JOB_ATTEMPT;
+		const maxAttempts = deps.maxAttempts ?? JOB_RETRY_DEFAULT.maxAttempts;
+		const isRetryAttempt = attempt > DEFAULT_JOB_ATTEMPT;
+		const applicationRepo = yield* ApplicationRepo;
+
+		const claimResult = yield* claimOrFindApplication({
+			applicationId,
+			isRetryAttempt,
+			log,
+		});
 
 		const isClaimFailed = !claimResult.ok;
 		if (isClaimFailed) {
@@ -246,6 +328,7 @@ export const applicationProcessExecute = (
 		}
 
 		const userId = claimed.userId;
+		const jobUrl = claimed.jobUrl;
 		const state = { hasUpsertedCv: false };
 
 		const processEffect = Effect.gen(function* () {
@@ -270,7 +353,7 @@ export const applicationProcessExecute = (
 			}
 
 			const scrapeResult = yield* Effect.tryPromise({
-				try: () => deps.scraper.scrapePage(claimed.jobUrl),
+				try: () => deps.scraper.scrapePage(jobUrl),
 				catch: (cause) => cause,
 			});
 
@@ -295,9 +378,7 @@ export const applicationProcessExecute = (
 			}
 
 			const hasFinalUrl = scrapeResult.finalUrl.length > 0;
-			const resolvedJobUrl = hasFinalUrl
-				? scrapeResult.finalUrl
-				: claimed.jobUrl;
+			const resolvedJobUrl = hasFinalUrl ? scrapeResult.finalUrl : jobUrl;
 			const jobPostingJsonLd = findJobPostingJsonLd(
 				scrapeResult.normalized.jsonLdItems,
 			);
@@ -390,10 +471,25 @@ export const applicationProcessExecute = (
 
 		const recoverFromFailure = (
 			cause: unknown,
-		): Effect.Effect<void, never, TApplicationRepoId | TCreditRepoId> => {
+		): Effect.Effect<void, AiError, TApplicationRepoId | TCreditRepoId> => {
+			const hasRemainingAttempts = attempt < maxAttempts;
+			const isTransient = isTransientAiError(cause);
+			const shouldRetry = isTransient && hasRemainingAttempts;
+			if (shouldRetry) {
+				const retryMeta = {
+					err: cause,
+					applicationId,
+					attempt,
+					maxAttempts,
+				};
+				log.error(retryMeta, "application.process.transient_retry");
+				return Effect.fail(cause);
+			}
+
 			const logMeta = { err: cause, applicationId };
 			log.error(logMeta, "application.process.failed");
-			const failureMessage = toErrorMessage(cause);
+			const failureMessage =
+				"Processing failed due to a temporary service issue. Your credit has been refunded.";
 			return failAndRefund({
 				applicationId,
 				userId,
@@ -456,7 +552,7 @@ const resolveCompileTexToPdf = (
 export const applicationProcessJob = (
 	applicationId: string,
 	deps: TApplicationProcessJobDeps,
-): Effect.Effect<void, never, TApplicationProcessServices> => {
+): Effect.Effect<void, AiError, TApplicationProcessServices> => {
 	const resolvedAi = resolveAiTasks(deps);
 	const resolvedCompileTexToPdf = resolveCompileTexToPdf(deps.compileTexToPdf);
 	const resolvedDeps: TApplicationProcessDeps = {
@@ -466,6 +562,8 @@ export const applicationProcessJob = (
 		compileTexToPdf: resolvedCompileTexToPdf,
 		renderCvTex: deps.renderCvTex,
 		logger: deps.logger,
+		attempt: deps.attempt,
+		maxAttempts: deps.maxAttempts,
 	};
 	return applicationProcessExecute(applicationId, resolvedDeps);
 };

@@ -82,7 +82,7 @@ export const authCreate = (deps: TCreateAuthOptions): TAuth => {
 		hooks: authHooksOf(events),
 		user: {
 			additionalFields: {
-				role: { type: "string", defaultValue: ROLE.VIEWER, input: false },
+				role: { type: "string", defaultValue: ROLE.USER, input: false },
 			},
 		},
 		databaseHooks: {

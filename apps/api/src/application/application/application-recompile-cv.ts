@@ -26,8 +26,8 @@ import {
 import {
 	EBadRequest,
 	type EDatabase,
+	EInternal,
 	ENotFound,
-	EStorage,
 } from "#/shared/errors.ts";
 
 export type TRecompileCvDeps = {
@@ -83,7 +83,7 @@ export const applicationRecompileCv = Effect.fn("applicationRecompileCv")(
 		params: TApplicationRecompileCvParams,
 	): Effect.fn.Return<
 		TApplication,
-		ENotFound | EBadRequest | EDatabase | EStorage,
+		ENotFound | EBadRequest | EDatabase | EInternal,
 		TApplicationRepoId | TCvTemplateRepoId | TStorageServiceId
 	> {
 		const { userId, input, deps } = params;
@@ -130,17 +130,17 @@ export const applicationRecompileCv = Effect.fn("applicationRecompileCv")(
 					templateKey,
 				};
 				logger.error(logMeta, APPLICATION_LOG_EVENT.CV_RENDER_FAILED);
-				const errorMessage = extractErrorMessage(cause);
-				return new EBadRequest({ message: errorMessage });
+				return new EInternal({ cause });
 			},
 		});
 		const texSource = yield* renderEffect.pipe(
 			Effect.catch((renderError) =>
 				Effect.gen(function* () {
+					const renderMessage = extractErrorMessage(renderError.cause);
 					yield* markCvFailed({
 						applicationRepo,
 						applicationId: existing.id,
-						errorMessage: renderError.message,
+						errorMessage: renderMessage,
 					});
 					return yield* Effect.fail(renderError);
 				}),
@@ -156,17 +156,17 @@ export const applicationRecompileCv = Effect.fn("applicationRecompileCv")(
 					templateKey,
 				};
 				logger.error(logMeta, APPLICATION_LOG_EVENT.CV_COMPILE_FAILED);
-				const errorMessage = extractErrorMessage(cause);
-				return new EBadRequest({ message: errorMessage });
+				return new EInternal({ cause });
 			},
 		});
 		const pdfBuffer = yield* compileEffect.pipe(
 			Effect.catch((compileError) =>
 				Effect.gen(function* () {
+					const compileMessage = extractErrorMessage(compileError.cause);
 					yield* markCvFailed({
 						applicationRepo,
 						applicationId: existing.id,
-						errorMessage: compileError.message,
+						errorMessage: compileMessage,
 					});
 					return yield* Effect.fail(compileError);
 				}),
@@ -192,7 +192,7 @@ export const applicationRecompileCv = Effect.fn("applicationRecompileCv")(
 					pdfFilePath,
 				};
 				logger.error(logMeta, APPLICATION_LOG_EVENT.CV_UPLOAD_FAILED);
-				return new EStorage({ cause });
+				return new EInternal({ cause });
 			},
 		});
 		yield* uploadEffect.pipe(

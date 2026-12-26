@@ -19,8 +19,8 @@ export const roleWithin = (
 ): TWithinEffect =>
 	match(role)
 		.with(
-			ROLE.SUPERADMIN,
-			(): TWithinEffect => Effect.succeed(authority.role === ROLE.SUPERADMIN),
+			ROLE.ADMIN,
+			(): TWithinEffect => Effect.succeed(authority.role === ROLE.ADMIN),
 		)
 		.otherwise(
 			(other): TWithinEffect =>

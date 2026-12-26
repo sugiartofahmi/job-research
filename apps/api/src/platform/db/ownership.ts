@@ -8,5 +8,5 @@ export const ownershipWhere = (
 	authorId: AnyColumn<{ data: string }>,
 ): SQL | undefined =>
 	match(actor.role)
-		.with(ROLE.SUPERADMIN, () => undefined)
+		.with(ROLE.ADMIN, () => undefined)
 		.otherwise(() => eq(authorId, actor.id));

@@ -1,6 +1,9 @@
 import type { TCustomRoleRepoId } from "#/role/index.ts";
 import { customRoleRepoFakeLayer } from "#/user/application/user-fakes.ts";
-import { ADMIN_AUTHORITY } from "#/shared/authority-fakes.ts";
+import {
+	ADMIN_AUTHORITY,
+	USER_MANAGER_AUTHORITY,
+} from "#/shared/authority-fakes.ts";
 import { ACTIVITY_ACTION, ACTIVITY_DETAIL } from "@app/activity";
 import { ROLE } from "@app/permissions";
 import { Effect, Layer } from "effect";
@@ -23,11 +26,11 @@ const TARGET_ID = "11111111-1111-4111-8111-111111111111";
 
 const target: TUserRow = {
 	id: TARGET_ID,
-	name: "Member",
-	email: "member@test.app",
+	name: "User",
+	email: "user@test.app",
 	emailVerified: false,
 	image: null,
-	role: ROLE.MEMBER,
+	role: ROLE.USER,
 	deactivatedAt: null,
 	twoFactorEnabled: false,
 	createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -108,10 +111,10 @@ describe("userDelete", () => {
 	});
 
 	it("refuses to delete someone whose role is beyond the actor's own", async (): Promise<void> => {
-		const mocks = mocksBuild({ ...target, role: ROLE.SUPERADMIN });
+		const mocks = mocksBuild({ ...target, role: ROLE.ADMIN });
 
 		const error = await Effect.runPromise(
-			userDelete({ id: TARGET_ID }, ACTOR_ID, ADMIN_AUTHORITY).pipe(
+			userDelete({ id: TARGET_ID }, ACTOR_ID, USER_MANAGER_AUTHORITY).pipe(
 				Effect.provide(layerBuild(mocks)),
 				Effect.flip,
 			),

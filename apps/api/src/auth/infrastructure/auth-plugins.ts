@@ -45,7 +45,7 @@ type TDefinePayload = (source: TJwtPayloadSource) => Promise<TJwtPayload>;
 const roleOf = (user: TJwtUser): string =>
 	match(user.role)
 		.with(P.string, (role): string => role)
-		.otherwise((): string => ROLE.VIEWER);
+		.otherwise((): string => ROLE.USER);
 
 const payloadOf =
 	(permissionsFor: TPermissionsFor): TDefinePayload =>

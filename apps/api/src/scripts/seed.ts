@@ -29,8 +29,7 @@ const CREDENTIAL_PROVIDER_ID = "credential";
 const SEED_PROVISIONING_METHOD = "seed";
 
 const demoUsersFor = (password: string): readonly TUserCreateInput[] => [
-	{ name: "Member", email: "member@test.app", password, role: ROLE.MEMBER },
-	{ name: "Viewer", email: "viewer@test.app", password, role: ROLE.VIEWER },
+	{ name: "User", email: "user@test.app", password, role: ROLE.USER },
 ];
 
 const userEnsure = (

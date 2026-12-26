@@ -10,6 +10,8 @@ import {
 import { Effect } from "effect";
 import { CreditRepo, type TCreditRepoId } from "#/credit/index.ts";
 import { env } from "#/platform/config/env.ts";
+import { geminiApiKeysResolve } from "#/platform/config/env-parsers.ts";
+import { logger } from "#/platform/observability/logger.ts";
 import {
 	StorageService,
 	type TStorageServiceId,
@@ -20,7 +22,7 @@ import {
 	EBadRequest,
 	type EConflict,
 	type EDatabase,
-	EStorage,
+	EInternal,
 } from "#/shared/errors.ts";
 
 export const PARSE_CV_CREDIT_COST = CREDIT_COST.PARSE_CV;
@@ -47,17 +49,21 @@ export const profileParseCv = (
 	base64Pdf: string,
 ): Effect.Effect<
 	TCvContent,
-	EBadRequest | EDatabase | EConflict | EStorage,
+	EBadRequest | EDatabase | EConflict | EInternal,
 	TProfileRepoId | TCreditRepoId | TStorageServiceId
 > =>
 	Effect.gen(function* () {
-		const apiKey = env.GEMINI_API_KEY;
-		const isApiKeyMissing = !apiKey;
+		const apiKeys = geminiApiKeysResolve(
+			env.GEMINI_API_KEY,
+			env.GEMINI_API_KEYS,
+		);
+		const primaryApiKey = apiKeys[0];
+		const isApiKeyMissing = !primaryApiKey;
 		if (isApiKeyMissing) {
-			const configError = new EBadRequest({
-				message: "Gemini API key is not configured",
-			});
-			return yield* configError;
+			const cause = new Error("Gemini API key is not configured");
+			logger.error({ err: cause }, "profile.parse_cv.missing_api_key");
+			const internalError = new EInternal({ cause });
+			return yield* internalError;
 		}
 
 		const creditRepo = yield* CreditRepo;
@@ -109,13 +115,22 @@ export const profileParseCv = (
 		const uploadEffect = Effect.tryPromise({
 			try: () =>
 				storageService.storage.put(sourceFilePath, pdfBytes, MIME_TYPE.PDF),
-			catch: (cause) => new EStorage({ cause }),
+			catch: (cause) => {
+				const logMeta = {
+					err: cause,
+					userId,
+					sourceFilePath,
+				};
+				logger.error(logMeta, "profile.parse_cv.storage_upload_failed");
+				return new EInternal({ cause });
+			},
 		});
 		yield* withCreditRefund(uploadEffect, refundBalance);
 
 		const aiProvider = buildAiProvider({
 			gemini: {
-				apiKey,
+				apiKey: primaryApiKey,
+				apiKeys,
 			},
 		});
 
@@ -131,11 +146,12 @@ export const profileParseCv = (
 					},
 				}),
 			catch: (cause) => {
-				const isErrorInstance = cause instanceof Error;
-				const message = isErrorInstance ? cause.message : String(cause);
-				return new EBadRequest({
-					message: `Failed to parse CV: ${message}`,
-				});
+				const logMeta = {
+					err: cause,
+					userId,
+				};
+				logger.error(logMeta, "profile.parse_cv.ai_parse_failed");
+				return new EInternal({ cause });
 			},
 		});
 		const aiResult = yield* withCreditRefund(aiEffect, refundBalance);

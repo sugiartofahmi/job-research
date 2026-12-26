@@ -86,7 +86,7 @@ describe("authPluginsOf", () => {
 		});
 	});
 
-	it("falls back to the viewer role when the user carries none", async (): Promise<void> => {
+	it("falls back to the user role when the user carries none", async (): Promise<void> => {
 		const plugin = jwtPluginOf(authPluginsOf(OPTIONS));
 
 		const payload = await plugin?.options?.jwt?.definePayload?.({
@@ -94,6 +94,6 @@ describe("authPluginsOf", () => {
 			session: SESSION as never,
 		});
 
-		expect(payload?.role).toBe(ROLE.VIEWER);
+		expect(payload?.role).toBe(ROLE.USER);
 	});
 });

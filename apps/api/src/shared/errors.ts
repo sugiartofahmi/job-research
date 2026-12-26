@@ -58,6 +58,13 @@ export class EStorage extends Schema.TaggedError<EStorage>()(
 	},
 ) {}
 
+export class EInternal extends Schema.TaggedError<EInternal>()(
+	ERROR_TAG.INTERNAL,
+	{
+		cause: Schema.Defect(),
+	},
+) {}
+
 export type TDomainError =
 	| ENotFound
 	| EForbidden
@@ -67,4 +74,5 @@ export type TDomainError =
 	| EDatabase
 	| EAuth
 	| EQueue
-	| EStorage;
+	| EStorage
+	| EInternal;

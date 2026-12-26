@@ -15,6 +15,13 @@
       "when": 1797532324773,
       "tag": "0001_chilly_tarot",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797869448547,
+      "tag": "0002_stiff_scarlet_witch",
+      "breakpoints": true
     }
   ]
 }

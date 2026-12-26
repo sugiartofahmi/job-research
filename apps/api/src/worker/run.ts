@@ -2,7 +2,12 @@ import "#/bootstrap/polyfill.ts";
 
 import { createTexCompiler } from "@app/cv-renderer";
 import { connectionUrlRedact } from "@app/logger";
-import { jobWorkerCreate } from "@app/queue";
+import {
+	attemptOf,
+	JOB_RETRY_DEFAULT,
+	jobWorkerCreate,
+	type TJobHandler,
+} from "@app/queue";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { activityModule } from "#/activity/index.ts";
@@ -16,6 +21,11 @@ import {
 	type TApplicationProcessPayload,
 } from "#/application/index.ts";
 import { runtime } from "#/bootstrap/compose.ts";
+import {
+	jobSearchFailExpiredScheduler,
+	jobSearchProcessJob,
+	type TJobSearchProcessPayload,
+} from "#/job-search/index.ts";
 import { CacheService } from "#/platform/cache/redis.ts";
 import { env } from "#/platform/config/env.ts";
 import { logger } from "#/platform/observability/logger.ts";
@@ -76,19 +86,33 @@ const texCompiler = createTexCompiler();
 const aiProvider = createApplicationAiProvider();
 const extractJobPosting = makeExtractJobPosting(aiProvider);
 const generateCvAndEmail = makeGenerateCvAndEmail(aiProvider);
-const applicationProcessHandler = async (
-	payload: TApplicationProcessPayload,
-): Promise<void> => {
+const applicationProcessHandler: TJobHandler<
+	TApplicationProcessPayload
+> = async (payload, message): Promise<void> => {
+	const attempt = attemptOf(message);
 	const program = applicationProcessJob(payload.applicationId, {
 		scraper,
 		extractJobPosting,
 		generateCvAndEmail,
 		compileTexToPdf: texCompiler.compileTexToPdf,
 		logger,
+		attempt,
+		maxAttempts: JOB_RETRY_DEFAULT.maxAttempts,
 	});
 	await runtime.runPromise(program).catch((cause: unknown): never => {
 		const logMeta = { err: cause, applicationId: payload.applicationId };
 		logger.error(logMeta, "application.process.handler.failed");
+		throw cause;
+	});
+};
+
+const jobSearchProcessHandler = async (
+	payload: TJobSearchProcessPayload,
+): Promise<void> => {
+	const program = jobSearchProcessJob(payload.jobSearchId);
+	await runtime.runPromise(program).catch((cause: unknown): never => {
+		const logMeta = { err: cause, jobSearchId: payload.jobSearchId };
+		logger.error(logMeta, "job_search.process.handler.failed");
 		throw cause;
 	});
 };
@@ -162,6 +186,23 @@ await jobWorkerCreate<TApplicationProcessPayload>({
 	},
 });
 
+await jobWorkerCreate<TJobSearchProcessPayload>({
+	name: QUEUE_NAME.JOB_SEARCH_PROCESS,
+	channel: connection.channel,
+	handler: jobSearchProcessHandler,
+	dedupe,
+	onError: (cause, message): void => {
+		logger.error(
+			{
+				err: cause,
+				queue: QUEUE_NAME.JOB_SEARCH_PROCESS,
+				messageId: message.properties.messageId,
+			},
+			"job.consume.failed",
+		);
+	},
+});
+
 logger.info({ env: env.NODE_ENV }, "worker started");
 
 const prune = async (): Promise<void> => {
@@ -192,8 +233,17 @@ const failExpiredApplications = async (): Promise<void> => {
 	});
 };
 
+const failExpiredJobSearches = async (): Promise<void> => {
+	const program = jobSearchFailExpiredScheduler();
+	await runtime.runPromise(program).catch((cause: unknown): void => {
+		const logMeta = { err: cause };
+		logger.error(logMeta, "job_search.fail_expired.scheduler.failed");
+	});
+};
+
 const sweeperTimer = setInterval((): void => {
 	void failExpiredApplications();
+	void failExpiredJobSearches();
 }, SWEEPER_INTERVAL_MS);
 sweeperTimer.unref();
 sweeperState.timer = sweeperTimer;

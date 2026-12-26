@@ -1,6 +1,6 @@
 import {
 	ADMIN_AUTHORITY,
-	SUPERADMIN_AUTHORITY,
+	USER_MANAGER_AUTHORITY,
 } from "#/shared/authority-fakes.ts";
 import { ROLE } from "@app/permissions";
 import { Effect } from "effect";
@@ -22,7 +22,7 @@ describe("userUpdate authority", () => {
 
 		const error = await Effect.runPromise(
 			userUpdate(
-				{ id: ACTOR_ID, role: ROLE.VIEWER },
+				{ id: ACTOR_ID, role: ROLE.USER },
 				ACTOR_ID,
 				ADMIN_AUTHORITY,
 			).pipe(Effect.provide(layerBuild(mocks)), Effect.flip),
@@ -37,9 +37,9 @@ describe("userUpdate authority", () => {
 
 		const error = await Effect.runPromise(
 			userUpdate(
-				{ id: USER_ID, role: ROLE.SUPERADMIN },
+				{ id: USER_ID, role: ROLE.ADMIN },
 				ACTOR_ID,
-				ADMIN_AUTHORITY,
+				USER_MANAGER_AUTHORITY,
 			).pipe(Effect.provide(layerBuild(mocks)), Effect.flip),
 		);
 
@@ -48,13 +48,13 @@ describe("userUpdate authority", () => {
 	});
 
 	it("refuses to change someone whose role is beyond the actor's own", async (): Promise<void> => {
-		const mocks = mocksBuild(row, null, { ...row, role: ROLE.SUPERADMIN });
+		const mocks = mocksBuild(row, null, { ...row, role: ROLE.ADMIN });
 
 		const error = await Effect.runPromise(
 			userUpdate(
 				{ id: USER_ID, name: NEW_NAME },
 				ACTOR_ID,
-				ADMIN_AUTHORITY,
+				USER_MANAGER_AUTHORITY,
 			).pipe(Effect.provide(layerBuild(mocks)), Effect.flip),
 		);
 
@@ -62,14 +62,14 @@ describe("userUpdate authority", () => {
 		expect(mocks.update).not.toHaveBeenCalled();
 	});
 
-	it("lets a superadmin promote someone to superadmin", async (): Promise<void> => {
-		const mocks = mocksBuild({ ...row, role: ROLE.SUPERADMIN }, null);
+	it("lets an admin promote someone to admin", async (): Promise<void> => {
+		const mocks = mocksBuild({ ...row, role: ROLE.ADMIN }, null);
 
 		await Effect.runPromise(
 			userUpdate(
-				{ id: USER_ID, role: ROLE.SUPERADMIN },
+				{ id: USER_ID, role: ROLE.ADMIN },
 				ACTOR_ID,
-				SUPERADMIN_AUTHORITY,
+				ADMIN_AUTHORITY,
 			).pipe(Effect.provide(layerBuild(mocks))),
 		);
 

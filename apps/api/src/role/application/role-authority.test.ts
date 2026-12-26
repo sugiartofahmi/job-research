@@ -13,7 +13,6 @@ import {
 } from "#/role/domain/custom-role.ts";
 import {
 	ADMIN_AUTHORITY,
-	SUPERADMIN_AUTHORITY,
 	USER_MANAGER_AUTHORITY,
 } from "#/shared/authority-fakes.ts";
 import { EForbidden } from "#/shared/errors.ts";
@@ -57,14 +56,14 @@ const within = (
 	);
 
 describe("roleWithin", () => {
-	it("leaves the superadmin role to superadmins", async (): Promise<void> => {
-		expect(await within(SUPERADMIN_AUTHORITY, ROLE.SUPERADMIN)).toBe(true);
-		expect(await within(ADMIN_AUTHORITY, ROLE.SUPERADMIN)).toBe(false);
+	it("leaves the admin role to admins", async (): Promise<void> => {
+		expect(await within(ADMIN_AUTHORITY, ROLE.ADMIN)).toBe(true);
+		expect(await within(USER_MANAGER_AUTHORITY, ROLE.ADMIN)).toBe(false);
 	});
 
 	it("lets an actor reach a fixed role whose permissions it holds", async (): Promise<void> => {
-		expect(await within(ADMIN_AUTHORITY, ROLE.ADMIN)).toBe(true);
-		expect(await within(USER_MANAGER_AUTHORITY, ROLE.VIEWER)).toBe(true);
+		expect(await within(ADMIN_AUTHORITY, ROLE.USER)).toBe(true);
+		expect(await within(USER_MANAGER_AUTHORITY, ROLE.USER)).toBe(true);
 		expect(await within(USER_MANAGER_AUTHORITY, ROLE.ADMIN)).toBe(false);
 	});
 
@@ -84,7 +83,7 @@ describe("roleWithin", () => {
 describe("roleWithinEnsure", () => {
 	it("fails with EForbidden and the given message when the role is out of reach", async (): Promise<void> => {
 		const error = await Effect.runPromise(
-			roleWithinEnsure(ADMIN_AUTHORITY, ROLE.SUPERADMIN, REFUSED).pipe(
+			roleWithinEnsure(USER_MANAGER_AUTHORITY, ROLE.ADMIN, REFUSED).pipe(
 				Effect.provide(layerOf(null)),
 				Effect.flip,
 			),

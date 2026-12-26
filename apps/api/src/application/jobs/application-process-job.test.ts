@@ -1,3 +1,4 @@
+import { AI_ERROR_CODE, AiError } from "@app/ai";
 import {
 	APPLICATION_APPLY_TYPE,
 	APPLICATION_CV_STATUS,
@@ -679,9 +680,13 @@ describe("applicationProcessJob", () => {
 		await testRuntime.dispose();
 
 		expect(harness.state.application?.status).toBe(APPLICATION_STATUS.FAILED);
-		expect(harness.state.application?.errorMessage).toBe("tectonic failed");
+		expect(harness.state.application?.errorMessage).toBe(
+			"Processing failed due to a temporary service issue. Your credit has been refunded.",
+		);
 		expect(harness.state.cv?.status).toBe(APPLICATION_CV_STATUS.FAILED);
-		expect(harness.state.cv?.errorMessage).toBe("tectonic failed");
+		expect(harness.state.cv?.errorMessage).toBe(
+			"Processing failed due to a temporary service issue. Your credit has been refunded.",
+		);
 		expect(harness.state.account.balance).toBe(
 			3 + CREDIT_COST.APPLICATION_PROCESS,
 		);
@@ -717,5 +722,184 @@ describe("applicationProcessJob", () => {
 		expect(harness.state.account.balance).toBe(3);
 		expect(harness.state.transactions).toHaveLength(0);
 		expect(scrapePage).not.toHaveBeenCalled();
+	});
+
+	it("rethrows transient AiError on non-final attempt without marking failed or refunding", async (): Promise<void> => {
+		const harness = createFakeTestHarness(APPLICATION_STATUS.QUEUED, 3);
+		const testRuntime = ManagedRuntime.make(harness.layer);
+
+		const scrapePage = vi.fn().mockResolvedValue({
+			url: JOB_URL,
+			finalUrl: JOB_URL,
+			status: 200,
+			html: "<html><body>Backend Engineer</body></html>",
+			vendor: CHALLENGE_VENDOR.NONE,
+			cookies: [],
+			normalized: {
+				pageTitle: "Backend Engineer",
+				markdown: "# Backend Engineer\nDetails",
+				mailtoLinks: [],
+				jsonLdItems: [],
+			},
+			classification: {
+				status: PAGE_CLASSIFICATION.SUCCESS,
+				reason: "Page content verified",
+			},
+		});
+
+		const transientError = new AiError(
+			AI_ERROR_CODE.REQUEST_FAILED,
+			"Gemini API returned HTTP 503",
+			503,
+		);
+		const extractJobPosting = vi.fn().mockRejectedValue(transientError);
+		const generateCvAndEmail = vi.fn();
+		const compileTexToPdf = vi.fn();
+		const fakeLogger = createFakeLogger();
+
+		const effect = applicationProcessExecute(APPLICATION_ID, {
+			scraper: { scrapePage },
+			extractJobPosting,
+			generateCvAndEmail,
+			compileTexToPdf,
+			logger: fakeLogger,
+			attempt: 1,
+			maxAttempts: 5,
+		});
+		const flipped = Effect.flip(effect);
+		const thrown = await testRuntime.runPromise(flipped);
+		await testRuntime.dispose();
+
+		expect(thrown).toBe(transientError);
+		expect(harness.state.application?.status).toBe(
+			APPLICATION_STATUS.PROCESSING,
+		);
+		expect(harness.state.account.balance).toBe(3);
+		expect(harness.state.transactions).toHaveLength(0);
+	});
+
+	it("processes an already-PROCESSING application on retry attempt and marks completed", async (): Promise<void> => {
+		const harness = createFakeTestHarness(APPLICATION_STATUS.PROCESSING, 3);
+		const testRuntime = ManagedRuntime.make(harness.layer);
+
+		const scrapePage = vi.fn().mockResolvedValue({
+			url: JOB_URL,
+			finalUrl: JOB_URL,
+			status: 200,
+			html: "<html><body>Backend Engineer</body></html>",
+			vendor: CHALLENGE_VENDOR.NONE,
+			cookies: [],
+			normalized: {
+				pageTitle: "Backend Engineer",
+				markdown: "# Backend Engineer\nDetails",
+				mailtoLinks: [],
+				jsonLdItems: [],
+			},
+			classification: {
+				status: PAGE_CLASSIFICATION.SUCCESS,
+				reason: "Page content verified",
+			},
+		});
+
+		const extractedJob: TExtractedJob = {
+			jobTitle: "Backend Engineer",
+			companyName: "Acme Corp",
+			location: "Remote",
+			salaryMin: null,
+			salaryMax: null,
+			salaryCurrency: null,
+			jobSummary: "TypeScript API development.",
+			applyType: APPLICATION_APPLY_TYPE.FORM,
+			applyUrl: JOB_URL,
+			emailTo: "",
+		};
+		const generated: TGeneratedCvAndEmail = {
+			cvContent: createSampleCvContent(),
+			emailSubject: "Application for Backend Engineer",
+			emailBody: "Please review my application.",
+		};
+
+		const extractJobPosting = vi.fn().mockResolvedValue({
+			job: extractedJob,
+			usage: { promptTokens: 50, outputTokens: 25, totalTokens: 75 },
+		});
+		const generateCvAndEmail = vi.fn().mockResolvedValue({
+			generated,
+			usage: { promptTokens: 50, outputTokens: 25, totalTokens: 75 },
+		});
+		const fakePdfBytes = Buffer.from("%PDF-1.4\nretry-cv-pdf");
+		const compileTexToPdf = vi.fn().mockResolvedValue(fakePdfBytes);
+		const fakeLogger = createFakeLogger();
+
+		const effect = applicationProcessExecute(APPLICATION_ID, {
+			scraper: { scrapePage },
+			extractJobPosting,
+			generateCvAndEmail,
+			compileTexToPdf,
+			logger: fakeLogger,
+			attempt: 2,
+			maxAttempts: 5,
+		});
+		await testRuntime.runPromise(effect);
+		await testRuntime.dispose();
+
+		expect(harness.state.application?.status).toBe(APPLICATION_STATUS.READY);
+		expect(harness.state.account.balance).toBe(3);
+		expect(harness.state.transactions).toHaveLength(0);
+	});
+
+	it("marks failed and refunds credits on final retry attempt for transient AiError", async (): Promise<void> => {
+		const harness = createFakeTestHarness(APPLICATION_STATUS.PROCESSING, 3);
+		const testRuntime = ManagedRuntime.make(harness.layer);
+
+		const scrapePage = vi.fn().mockResolvedValue({
+			url: JOB_URL,
+			finalUrl: JOB_URL,
+			status: 200,
+			html: "<html><body>Backend Engineer</body></html>",
+			vendor: CHALLENGE_VENDOR.NONE,
+			cookies: [],
+			normalized: {
+				pageTitle: "Backend Engineer",
+				markdown: "# Backend Engineer\nDetails",
+				mailtoLinks: [],
+				jsonLdItems: [],
+			},
+			classification: {
+				status: PAGE_CLASSIFICATION.SUCCESS,
+				reason: "Page content verified",
+			},
+		});
+
+		const transientError = new AiError(
+			AI_ERROR_CODE.RATE_LIMITED,
+			"Gemini API rate limit exceeded",
+			429,
+		);
+		const extractJobPosting = vi.fn().mockRejectedValue(transientError);
+		const generateCvAndEmail = vi.fn();
+		const compileTexToPdf = vi.fn();
+		const fakeLogger = createFakeLogger();
+
+		const effect = applicationProcessExecute(APPLICATION_ID, {
+			scraper: { scrapePage },
+			extractJobPosting,
+			generateCvAndEmail,
+			compileTexToPdf,
+			logger: fakeLogger,
+			attempt: 5,
+			maxAttempts: 5,
+		});
+		await testRuntime.runPromise(effect);
+		await testRuntime.dispose();
+
+		expect(harness.state.application?.status).toBe(APPLICATION_STATUS.FAILED);
+		expect(harness.state.account.balance).toBe(
+			3 + CREDIT_COST.APPLICATION_PROCESS,
+		);
+		expect(harness.state.transactions).toHaveLength(1);
+		expect(harness.state.transactions[0]?.category).toBe(
+			CREDIT_TRANSACTION_CATEGORY.REFUND,
+		);
 	});
 });

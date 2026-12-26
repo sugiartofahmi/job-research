@@ -25,11 +25,11 @@ const PASSWORD = "new-password-123";
 
 const target: TUserRow = {
 	id: TARGET_ID,
-	name: "Member",
-	email: "member@test.app",
+	name: "User",
+	email: "user@test.app",
 	emailVerified: false,
 	image: null,
-	role: ROLE.MEMBER,
+	role: ROLE.USER,
 	deactivatedAt: null,
 	twoFactorEnabled: false,
 	createdAt: new Date("2026-01-01T00:00:00Z"),

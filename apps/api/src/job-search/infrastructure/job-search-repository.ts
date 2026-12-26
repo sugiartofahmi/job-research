@@ -1,6 +1,8 @@
+import { JOB_SEARCH_STATUS } from "@app/schemas";
 import { A } from "@mobily/ts-belt";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, lt } from "drizzle-orm";
 import { Effect, Layer } from "effect";
+import { match, P } from "ts-pattern";
 import {
 	JobSearchRepo,
 	type TJobSearchRecord,
@@ -22,6 +24,8 @@ const toJobSearchRecord = (
 	filters: row.filters,
 	results: [...row.results],
 	resultCount: row.resultCount,
+	status: row.status,
+	errorMessage: row.errorMessage,
 	createdAt: row.createdAt,
 	updatedAt: row.updatedAt,
 });
@@ -45,6 +49,8 @@ export const jobSearchRepoLayer = Layer.effect(
 							filters: input.filters,
 							results: [...input.results],
 							resultCount: input.resultCount,
+							status: input.status,
+							errorMessage: input.errorMessage,
 						})
 						.returning();
 					const [insertedRow] = insertedRows;
@@ -53,6 +59,24 @@ export const jobSearchRepoLayer = Layer.effect(
 						throw new Error("Job search insert returned no rows");
 					}
 					return toJobSearchRecord(insertedRow);
+				},
+				catch: (cause) => new EDatabase({ cause }),
+			});
+
+		const findById: TJobSearchRepo["findById"] = (id) =>
+			Effect.tryPromise({
+				try: async () => {
+					const activeDb = dbActive(db);
+					const idMatch = eq(jobSearches.id, id);
+					const rows = await activeDb
+						.select()
+						.from(jobSearches)
+						.where(idMatch)
+						.limit(1);
+					const [foundRow] = rows;
+					return match(foundRow)
+						.with(P.nullish, () => null)
+						.otherwise((row) => toJobSearchRecord(row));
 				},
 				catch: (cause) => new EDatabase({ cause }),
 			});
@@ -69,8 +93,10 @@ export const jobSearchRepoLayer = Layer.effect(
 						.from(jobSearches)
 						.where(whereCondition)
 						.limit(1);
-					const foundRow = rows[0];
-					return foundRow ? toJobSearchRecord(foundRow) : null;
+					const [foundRow] = rows;
+					return match(foundRow)
+						.with(P.nullish, () => null)
+						.otherwise((row) => toJobSearchRecord(row));
 				},
 				catch: (cause) => new EDatabase({ cause }),
 			});
@@ -104,10 +130,104 @@ export const jobSearchRepoLayer = Layer.effect(
 				catch: (cause) => new EDatabase({ cause }),
 			});
 
+		const markProcessing: TJobSearchRepo["markProcessing"] = (id) =>
+			Effect.tryPromise({
+				try: async () => {
+					const activeDb = dbActive(db);
+					const idMatch = eq(jobSearches.id, id);
+					const queuedMatch = eq(jobSearches.status, JOB_SEARCH_STATUS.QUEUED);
+					const whereCondition = and(idMatch, queuedMatch);
+					const updatedRows = await activeDb
+						.update(jobSearches)
+						.set({
+							status: JOB_SEARCH_STATUS.PROCESSING,
+							errorMessage: null,
+							updatedAt: new Date(),
+						})
+						.where(whereCondition)
+						.returning();
+					const [updatedRow] = updatedRows;
+					return match(updatedRow)
+						.with(P.nullish, () => null)
+						.otherwise((row) => toJobSearchRecord(row));
+				},
+				catch: (cause) => new EDatabase({ cause }),
+			});
+
+		const markCompleted: TJobSearchRepo["markCompleted"] = (input) =>
+			Effect.tryPromise({
+				try: async () => {
+					const activeDb = dbActive(db);
+					const idMatch = eq(jobSearches.id, input.id);
+					const updatedRows = await activeDb
+						.update(jobSearches)
+						.set({
+							results: [...input.results],
+							resultCount: input.resultCount,
+							status: JOB_SEARCH_STATUS.COMPLETED,
+							errorMessage: null,
+							updatedAt: new Date(),
+						})
+						.where(idMatch)
+						.returning();
+					const [updatedRow] = updatedRows;
+					return match(updatedRow)
+						.with(P.nullish, () => null)
+						.otherwise((row) => toJobSearchRecord(row));
+				},
+				catch: (cause) => new EDatabase({ cause }),
+			});
+
+		const markFailed: TJobSearchRepo["markFailed"] = (input) =>
+			Effect.tryPromise({
+				try: async () => {
+					const activeDb = dbActive(db);
+					const idMatch = eq(jobSearches.id, input.id);
+					const updatedRows = await activeDb
+						.update(jobSearches)
+						.set({
+							status: JOB_SEARCH_STATUS.FAILED,
+							errorMessage: input.errorMessage,
+							updatedAt: new Date(),
+						})
+						.where(idMatch)
+						.returning();
+					const [updatedRow] = updatedRows;
+					return match(updatedRow)
+						.with(P.nullish, () => null)
+						.otherwise((row) => toJobSearchRecord(row));
+				},
+				catch: (cause) => new EDatabase({ cause }),
+			});
+
+		const findByStatusAndUpdatedBefore: TJobSearchRepo["findByStatusAndUpdatedBefore"] =
+			(input) =>
+				Effect.tryPromise({
+					try: async () => {
+						const activeDb = dbActive(db);
+						const statusMatch = eq(jobSearches.status, input.status);
+						const cutoffMatch = lt(jobSearches.updatedAt, input.cutoff);
+						const whereCondition = and(statusMatch, cutoffMatch);
+						const updatedAtAsc = asc(jobSearches.updatedAt);
+						const rows = await activeDb
+							.select()
+							.from(jobSearches)
+							.where(whereCondition)
+							.orderBy(updatedAtAsc);
+						return A.map(rows, toJobSearchRecord);
+					},
+					catch: (cause) => new EDatabase({ cause }),
+				});
+
 		return JobSearchRepo.of({
 			insert,
+			findById,
 			findByIdForUser,
 			listByUser,
+			markProcessing,
+			markCompleted,
+			markFailed,
+			findByStatusAndUpdatedBefore,
 		});
 	}),
 );

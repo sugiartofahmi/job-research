@@ -87,7 +87,7 @@ describe("userUpdate", () => {
 				resourceId: USER_ID,
 				metadata: {
 					[ACTIVITY_DETAIL.ROLE]: CUSTOM_ROLE,
-					[ACTIVITY_DETAIL.PREVIOUS_ROLE]: ROLE.MEMBER,
+					[ACTIVITY_DETAIL.PREVIOUS_ROLE]: ROLE.USER,
 				},
 			}),
 		);
