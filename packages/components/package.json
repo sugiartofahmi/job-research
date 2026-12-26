@@ -4,6 +4,8 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./charts": "./src/charts/index.ts",
+		"./charts/*": "./src/charts/*.tsx",
 		"./guard/guard": "./src/guard/guard.tsx",
 		"./guard/permissions-provider": "./src/guard/permissions-provider.tsx",
 		"./guard/use-permissions": "./src/guard/use-permissions.ts",

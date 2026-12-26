@@ -21,6 +21,7 @@ export type TAiErrorCode = (typeof AI_ERROR_CODE)[keyof typeof AI_ERROR_CODE];
 export const GEMINI_DEFAULT_BASE_URL =
 	"https://generativelanguage.googleapis.com/v1beta";
 export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
+export const GEMINI_FALLBACK_MODELS: readonly string[] = ["gemini-3.8-flash"];
 export const DEFAULT_AI_TIMEOUT_MS = 60_000;
 export const DEFAULT_AI_TEMPERATURE = 0.2;
 

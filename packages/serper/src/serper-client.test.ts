@@ -67,6 +67,8 @@ describe("createSerperClient", () => {
 			location: "Indonesia",
 			sites: ["acme.dev", "example.com"],
 			dateRange: "qdr:w",
+			gl: "id",
+			hl: "en",
 		});
 
 		expect(result.query).toBe(
@@ -98,6 +100,8 @@ describe("createSerperClient", () => {
 			q: "typescript postgres (site:acme.dev OR site:example.com)",
 			location: "Indonesia",
 			tbs: "qdr:w",
+			gl: "id",
+			hl: "en",
 		});
 	});
 

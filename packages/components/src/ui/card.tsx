@@ -2,14 +2,20 @@ import type { ComponentProps, JSX } from "@solidjs/web";
 import { type Component, omit } from "solid-js";
 import { cn } from "../lib/utils.ts";
 
-const Card: Component<ComponentProps<"div">> = (props): JSX.Element => {
-	const rest = omit(props, "class");
+type TCardProps = ComponentProps<"div"> & {
+	size?: "default" | "sm";
+};
+
+const Card: Component<TCardProps> = (props): JSX.Element => {
+	const rest = omit(props, "class", "size");
+	const size = (): "default" | "sm" => props.size ?? "default";
 
 	return (
 		<div
 			data-slot="card"
+			data-size={size()}
 			class={cn(
-				"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+				"group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
 				props.class,
 			)}
 			{...rest}
@@ -24,7 +30,7 @@ const CardHeader: Component<ComponentProps<"div">> = (props): JSX.Element => {
 		<div
 			data-slot="card-header"
 			class={cn(
-				"@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
+				"group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
 				props.class,
 			)}
 			{...rest}
@@ -38,7 +44,10 @@ const CardTitle: Component<ComponentProps<"div">> = (props): JSX.Element => {
 	return (
 		<div
 			data-slot="card-title"
-			class={cn("leading-none font-semibold", props.class)}
+			class={cn(
+				"font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
+				props.class,
+			)}
 			{...rest}
 		/>
 	);
@@ -77,7 +86,11 @@ const CardContent: Component<ComponentProps<"div">> = (props): JSX.Element => {
 	const rest = omit(props, "class");
 
 	return (
-		<div data-slot="card-content" class={cn("px-6", props.class)} {...rest} />
+		<div
+			data-slot="card-content"
+			class={cn("px-(--card-spacing)", props.class)}
+			{...rest}
+		/>
 	);
 };
 
@@ -87,7 +100,10 @@ const CardFooter: Component<ComponentProps<"div">> = (props): JSX.Element => {
 	return (
 		<div
 			data-slot="card-footer"
-			class={cn("flex items-center px-6 [.border-t]:pt-6", props.class)}
+			class={cn(
+				"flex items-center rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
+				props.class,
+			)}
 			{...rest}
 		/>
 	);

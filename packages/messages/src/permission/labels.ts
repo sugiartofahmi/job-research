@@ -25,17 +25,13 @@ export const PERMISSION_LABEL = {
 } as const satisfies Record<TPermission, string>;
 
 export const ROLE_LABEL = {
-	superadmin: "Superadmin",
 	admin: "Admin",
-	member: "Member",
-	viewer: "Viewer",
+	user: "User",
 } as const satisfies Record<TRole, string>;
 
 export const ROLE_DESCRIPTION = {
-	superadmin: "Full access, including ownership bypass.",
 	admin: "Full access, including user and role management.",
-	member: "Can view, create and edit content.",
-	viewer: "Read-only access.",
+	user: "Standard access to profile, job searches, applications, and credits.",
 } as const satisfies Record<TRole, string>;
 
 const isLabelledRole = (role: string): role is TRole =>

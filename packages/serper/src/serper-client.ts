@@ -244,6 +244,18 @@ export const createSerperClient = (
 			requestPayload.tbs = trimmedDateRange;
 		}
 
+		const trimmedGl = (input.gl ?? "").trim();
+		const hasGl = trimmedGl.length > 0;
+		if (hasGl) {
+			requestPayload.gl = trimmedGl;
+		}
+
+		const trimmedHl = (input.hl ?? "").trim();
+		const hasHl = trimmedHl.length > 0;
+		if (hasHl) {
+			requestPayload.hl = trimmedHl;
+		}
+
 		const serializedBody = JSON.stringify(requestPayload);
 		const timeoutSignal = AbortSignal.timeout(timeoutMs);
 

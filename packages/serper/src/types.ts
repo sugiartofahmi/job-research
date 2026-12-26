@@ -11,6 +11,8 @@ export type TSerperSearchInput = {
 	location?: string;
 	sites?: readonly string[];
 	dateRange?: string;
+	gl?: string;
+	hl?: string;
 	numResults?: number;
 };
 

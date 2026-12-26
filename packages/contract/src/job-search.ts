@@ -1,9 +1,10 @@
 import {
-	jobSearchSchema,
 	jobSearchCreateInputSchema,
 	jobSearchIdInputSchema,
 	jobSearchListInputSchema,
 	jobSearchListSchema,
+	jobSearchOptionsSchema,
+	jobSearchSchema,
 } from "@app/schemas";
 import { oc } from "@orpc/contract";
 import { HTTP_METHOD } from "./http-methods.ts";
@@ -14,6 +15,10 @@ export const jobSearchContract = {
 		.route({ method: HTTP_METHOD.GET, path: ROUTE_PATH.JOB_SEARCHES })
 		.input(jobSearchListInputSchema)
 		.output(jobSearchListSchema),
+
+	options: oc
+		.route({ method: HTTP_METHOD.GET, path: ROUTE_PATH.JOB_SEARCH_OPTIONS })
+		.output(jobSearchOptionsSchema),
 
 	get: oc
 		.route({ method: HTTP_METHOD.GET, path: ROUTE_PATH.JOB_SEARCH })

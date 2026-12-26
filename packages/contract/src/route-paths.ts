@@ -30,6 +30,7 @@ export const ROUTE_PATH = {
 	CV_TEMPLATES: "/cv-templates",
 	CV_TEMPLATE: "/cv-templates/{id}",
 	JOB_SEARCHES: "/job-searches",
+	JOB_SEARCH_OPTIONS: "/job-searches/options",
 	JOB_SEARCH: "/job-searches/{id}",
 	APPLICATIONS: "/applications",
 	APPLICATIONS_BATCH: "/applications/batch",

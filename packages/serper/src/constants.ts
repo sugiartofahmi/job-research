@@ -14,7 +14,7 @@ export type TSerperErrorCode =
 
 export const SERPER_DEFAULT_ENDPOINT = "https://google.serper.dev/search";
 export const SERPER_API_KEY_HEADER = "X-API-KEY";
-export const SERPER_DEFAULT_NUM_RESULTS = 20;
+export const SERPER_DEFAULT_NUM_RESULTS = 10;
 export const SERPER_DEFAULT_TIMEOUT_MS = 15_000;
 
 export const HTTP_STATUS_BAD_REQUEST = 400;

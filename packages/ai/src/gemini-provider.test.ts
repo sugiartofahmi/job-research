@@ -109,6 +109,75 @@ describe("createGeminiProvider", () => {
 		});
 	});
 
+	it("rotates to the second API key immediately on HTTP 429", async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(new Response("rate limit", { status: 429 }))
+			.mockResolvedValueOnce(
+				jsonResponse({
+					candidates: [
+						{ content: { parts: [{ text: '{"title":"Rotated","count":2}' }] } },
+					],
+				}),
+			);
+
+		const provider = createGeminiProvider({
+			apiKey: "key-one, key-two",
+			fetchFn: fetchMock,
+		});
+
+		const result = await provider.generateStructured({
+			schema: sampleSchema,
+			systemPrompt: "sys",
+			userPrompt: "usr",
+		});
+
+		expect(result.data).toEqual({ title: "Rotated", count: 2 });
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		const [, firstInit] = fetchMock.mock.calls[0] ?? [];
+		const [, secondInit] = fetchMock.mock.calls[1] ?? [];
+		const firstHeaders = (firstInit?.headers ?? {}) as Record<string, string>;
+		const secondHeaders = (secondInit?.headers ?? {}) as Record<string, string>;
+		expect(firstHeaders[GEMINI_API_KEY_HEADER]).toBe("key-one");
+		expect(secondHeaders[GEMINI_API_KEY_HEADER]).toBe("key-two");
+	});
+
+	it("falls back to gemini-3.8-flash when primary model returns HTTP 503", async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(new Response("unavailable", { status: 503 }))
+			.mockResolvedValueOnce(new Response("unavailable", { status: 503 }))
+			.mockResolvedValueOnce(
+				jsonResponse({
+					candidates: [
+						{
+							content: { parts: [{ text: '{"title":"Fallback","count":4}' }] },
+						},
+					],
+				}),
+			);
+
+		const provider = createGeminiProvider({
+			apiKeys: ["key-one"],
+			fetchFn: fetchMock,
+		});
+
+		const result = await provider.generateStructured({
+			schema: sampleSchema,
+			systemPrompt: "sys",
+			userPrompt: "usr",
+		});
+
+		expect(result.data).toEqual({ title: "Fallback", count: 4 });
+		expect(fetchMock).toHaveBeenCalledTimes(3);
+		const [firstUrl] = fetchMock.mock.calls[0] ?? [];
+		const [secondUrl] = fetchMock.mock.calls[1] ?? [];
+		const [thirdUrl] = fetchMock.mock.calls[2] ?? [];
+		expect(firstUrl).toContain("gemini-3.5-flash-lite:generateContent");
+		expect(secondUrl).toContain("gemini-3.5-flash-lite:generateContent");
+		expect(thirdUrl).toContain("gemini-3.8-flash:generateContent");
+	});
+
 	it("maps HTTP 429 to RATE_LIMITED", async () => {
 		const fetchMock = vi
 			.fn<typeof fetch>()

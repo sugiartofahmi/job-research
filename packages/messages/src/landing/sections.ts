@@ -10,80 +10,80 @@ export type TLandingStackGroup = {
 
 export const LANDING_FEATURES: readonly TLandingEntry[] = [
 	{
-		title: "Accounts that are finished",
-		body: "Sign-up with email confirmation, password reset, invitations, sessions you can see and revoke, and two-factor sign-in with backup codes.",
+		title: "AI CV parsing",
+		body: "Extract skills, work history, education, and measurable achievements from your base CV into a structured profile.",
 	},
 	{
-		title: "Roles and permissions",
-		body: "One role per user, permissions checked on the server and mirrored in the interface, and nobody can grant more than they hold.",
+		title: "Serper job discovery",
+		body: "Query live job boards and employer career pages by role, location, and seniority with deduplicated results.",
 	},
 	{
-		title: "An activity log",
-		body: "Who created, changed or deleted what, and when, recorded across modules and kept for a set number of days.",
+		title: "Role-tailored CV generation",
+		body: "Align bullet points and highlight matching experience against each job description without inventing facts.",
 	},
 	{
-		title: "Jobs, mail and files",
-		body: "RabbitMQ workers with retry and dead-letter queues, mail over SMTP, and uploads to any S3 compatible store.",
+		title: "Outreach email drafting",
+		body: "Generate concise cover notes and follow-up emails matched to the target role and company context.",
 	},
 	{
-		title: "Observable from day one",
-		body: "Structured logs, Prometheus metrics, OpenTelemetry tracing, and liveness and readiness probes.",
+		title: "Template-driven PDF export",
+		body: "Render crisp, ATS-readable CVs using reusable templates ready for immediate submission.",
 	},
 	{
-		title: "Boundaries that hold",
-		body: "Each API module is reached only through its index, and the build fails when an import crosses a layer it should not.",
+		title: "Application pipeline tracking",
+		body: "Track saved, applied, interviewing, and offer stages with full history and linked CV snapshots.",
 	},
 ];
 
 export const LANDING_STACK: readonly TLandingStackGroup[] = [
 	{
-		title: "API",
-		items: ["Hono", "oRPC", "Effect", "Drizzle", "PostgreSQL"],
+		title: "Discovery",
+		items: ["Serper Search", "Role Filters", "Deduplication", "Match Scoring"],
 	},
 	{
-		title: "Web",
-		items: ["SolidJS 2", "TanStack Router", "TanStack Query", "Vite"],
+		title: "Tailoring",
+		items: ["AI CV Parser", "Prompt Guards", "Email Drafter", "PDF Renderer"],
 	},
 	{
-		title: "Services",
-		items: ["Redis", "RabbitMQ", "S3 compatible storage", "SMTP"],
+		title: "Workspace",
+		items: ["SolidJS 2", "TanStack Router", "TanStack Query", "oRPC"],
 	},
 	{
-		title: "Tooling",
-		items: ["moon", "pnpm", "Biome", "Vitest", "Playwright"],
+		title: "Platform",
+		items: ["Hono", "Drizzle ORM", "PostgreSQL", "RabbitMQ"],
 	},
 ];
 
 export const LANDING_STEPS: readonly TLandingEntry[] = [
 	{
-		title: "Clone and set up",
-		body: "One command starts Postgres, Redis, RabbitMQ, mail and file storage on your machine, then migrates and seeds the database.",
+		title: "Parse your base CV",
+		body: "Upload or paste your existing resume to build a clean, structured career profile in seconds.",
 	},
 	{
-		title: "Copy a module",
-		body: "Notes is the reference module: domain, use cases, storage and routes, with every touchpoint a new module needs listed in one document.",
+		title: "Discover matching roles",
+		body: "Run targeted Serper job searches and shortlist openings aligned with your target titles and stack.",
 	},
 	{
-		title: "Ship one image",
-		body: "One container serves the API, the app and this page, and every build reports its own version.",
+		title: "Tailor, export, and track",
+		body: "Generate a role-tailored CV PDF and outreach email, then track every application through to offer.",
 	},
 ];
 
 export const LANDING_FAQ: readonly TLandingEntry[] = [
 	{
-		title: "Do I have to keep every part?",
-		body: "This page is optional and turned on by one setting. The API expects Postgres, Redis, RabbitMQ and an object store, and checks its settings at boot rather than failing later in a request.",
+		title: "How does AI CV parsing work?",
+		body: "Your uploaded CV is parsed into structured sections for roles, skills, and metrics so every tailored version starts from verified experience.",
 	},
 	{
-		title: "How do I add a feature?",
-		body: "Copy the notes module and follow the module guide, which lists every file a new module, endpoint or permission touches, including the ones a directory listing does not show.",
+		title: "Where do job listings come from?",
+		body: "Job discovery uses Serper search queries across live listings and employer career pages, normalizing titles, companies, and source links.",
 	},
 	{
-		title: "How is it tested?",
-		body: "Unit tests run with Vitest, and the API and the app each have an end-to-end suite that CI runs on every pull request.",
+		title: "Can I customize the PDF CV layout?",
+		body: "Yes. Select from built-in CV templates or preview tailored sections before exporting the final PDF document.",
 	},
 	{
-		title: "Where does it run?",
-		body: "Anywhere a container runs. The image holds the API, the app and this page, and the background worker runs from the same image.",
+		title: "How are applications tracked?",
+		body: "Each generated application records the target role, tailored CV snapshot, outreach email draft, and current pipeline status.",
 	},
 ];
