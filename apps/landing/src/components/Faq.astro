@@ -3,28 +3,37 @@ import { A } from "@mobily/ts-belt";
 import { LANDING_FAQ, LANDING_MESSAGE } from "@app/messages";
 import { SECTION_ID } from "../lib/links.ts";
 import SectionHeader from "./SectionHeader.astro";
+
+const FIRST_INDEX = 1;
+const indexLabelOf = (index: number): string =>
+	`#${String(index + FIRST_INDEX).padStart(2, "0")}`;
 ---
 
-<section id={SECTION_ID.FAQ} class="scroll-mt-20 border-t">
-	<div class="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+<section id={SECTION_ID.FAQ} class="scroll-mt-24 border-t border-white/[0.08]">
+	<div class="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 sm:py-24">
 		<SectionHeader
 			eyebrow={LANDING_MESSAGE.FAQ_EYEBROW}
 			title={LANDING_MESSAGE.FAQ_TITLE}
 		/>
-		<div class="mt-12 max-w-3xl divide-y border-y">
+		<div class="mt-12 max-w-3xl space-y-3">
 			{
-				A.map(LANDING_FAQ, (entry) => (
-					<details class="group py-5">
-						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium">
-							{entry.title}
+				A.mapWithIndex(LANDING_FAQ, (index, entry) => (
+					<details class="group rounded-2xl border border-white/[0.08] bg-surface/80 p-5 backdrop-blur-xl">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-white">
+							<span class="flex items-center gap-3">
+								<span class="font-mono text-xs font-bold text-purple-400">
+									{indexLabelOf(index)}
+								</span>
+								<span>{entry.title}</span>
+							</span>
 							<span
 								aria-hidden="true"
-								class="text-muted-foreground transition-transform group-open:rotate-45"
+								class="font-mono text-zinc-400 transition-transform group-open:rotate-45"
 							>
 								+
 							</span>
 						</summary>
-						<p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+						<p class="mt-3 pl-9 text-sm leading-relaxed text-zinc-400">
 							{entry.body}
 						</p>
 					</details>

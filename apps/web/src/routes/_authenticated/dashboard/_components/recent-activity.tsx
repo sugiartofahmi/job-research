@@ -28,7 +28,7 @@ type TRecentActivityProps = {
 export const RecentActivity: Component<TRecentActivityProps> = (
 	props,
 ): JSX.Element => (
-	<Card class="col-span-full lg:col-span-2">
+	<Card class="col-span-full border border-white/[0.08] bg-surface/85 backdrop-blur-xl lg:col-span-2">
 		<CardHeader class="flex flex-row items-center justify-between">
 			<CardTitle class="text-sm font-medium text-muted-foreground">
 				{DASHBOARD_MESSAGE.RECENT_ACTIVITY}

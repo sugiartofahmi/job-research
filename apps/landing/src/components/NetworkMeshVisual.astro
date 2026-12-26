@@ -1,0 +1,13 @@
+<div class="relative h-full w-full pointer-events-none">
+	<canvas
+		data-network-mesh
+		aria-hidden="true"
+		class="h-full w-full opacity-95 transition-opacity duration-700"
+	></canvas>
+</div>
+
+<script>
+	import { mountNetworkMesh } from "../lib/network-mesh.ts";
+
+	mountNetworkMesh();
+</script>

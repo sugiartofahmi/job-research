@@ -7,7 +7,7 @@ import { signIn, signInExpectingRejection } from "../support/sign-in.ts";
 import { signOut } from "../support/sign-out.ts";
 import { confirmAction } from "../support/confirm.ts";
 
-const NEW_PASSWORD = "Member-new-password-456";
+const NEW_PASSWORD = "User-new-password-456";
 
 test.describe.configure({ mode: "serial" });
 
@@ -16,20 +16,20 @@ test.describe("account self-service", () => {
 
 	test.beforeAll(async ({ browser }): Promise<void> => {
 		page = await browser.newPage();
-		await signIn(page, SEED_CREDENTIALS.member);
+		await signIn(page, SEED_CREDENTIALS.user);
 	});
 
 	test.afterAll(async (): Promise<void> => {
 		await page.close();
 	});
 
-	test("shows the signed-in member's details", async (): Promise<void> => {
+	test("shows the signed-in user's details", async (): Promise<void> => {
 		await page.goto(webPathOf("/account"));
 		await expect(page.getByRole("heading", { name: "Account" })).toBeVisible();
 
 		const summary = page.getByRole("main").locator("dl");
-		await expect(summary).toContainText(SEED_CREDENTIALS.member.email);
-		await expect(summary).toContainText(ROLE_LABEL[ROLE_KEY.MEMBER]);
+		await expect(summary).toContainText(SEED_CREDENTIALS.user.email);
+		await expect(summary).toContainText(ROLE_LABEL[ROLE_KEY.USER]);
 	});
 
 	test("changes the password", async (): Promise<void> => {
@@ -38,7 +38,7 @@ test.describe("account self-service", () => {
 			.click();
 		await page
 			.getByLabel(AUTH_MESSAGE.FIELD_CURRENT_PASSWORD, { exact: true })
-			.fill(SEED_CREDENTIALS.member.password);
+			.fill(SEED_CREDENTIALS.user.password);
 		await page
 			.getByLabel(AUTH_MESSAGE.FIELD_NEW_PASSWORD, { exact: true })
 			.fill(NEW_PASSWORD);
@@ -56,9 +56,9 @@ test.describe("account self-service", () => {
 	test("rejects the old password and accepts the new one", async (): Promise<void> => {
 		await signOut(page);
 
-		await signInExpectingRejection(page, SEED_CREDENTIALS.member);
+		await signInExpectingRejection(page, SEED_CREDENTIALS.user);
 		await signIn(page, {
-			email: SEED_CREDENTIALS.member.email,
+			email: SEED_CREDENTIALS.user.email,
 			password: NEW_PASSWORD,
 		});
 	});

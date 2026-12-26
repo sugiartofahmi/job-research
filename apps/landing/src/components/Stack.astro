@@ -3,24 +3,33 @@ import { A } from "@mobily/ts-belt";
 import { LANDING_MESSAGE, LANDING_STACK } from "@app/messages";
 import { SECTION_ID } from "../lib/links.ts";
 import SectionHeader from "./SectionHeader.astro";
+
+const FIRST_INDEX = 1;
+const indexLabelOf = (index: number): string =>
+	`#${String(index + FIRST_INDEX).padStart(2, "0")}`;
 ---
 
-<section id={SECTION_ID.STACK} class="scroll-mt-20 border-t">
-	<div class="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+<section id={SECTION_ID.STACK} class="scroll-mt-24 border-t border-white/[0.08]">
+	<div class="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 sm:py-24">
 		<SectionHeader
 			eyebrow={LANDING_MESSAGE.STACK_EYEBROW}
 			title={LANDING_MESSAGE.STACK_TITLE}
 			lede={LANDING_MESSAGE.STACK_LEDE}
 		/>
-		<dl class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+		<dl class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 			{
-				A.map(LANDING_STACK, (group) => (
-					<div>
-						<dt class="text-sm font-semibold">{group.title}</dt>
-						<dd class="mt-3">
+				A.mapWithIndex(LANDING_STACK, (index, group) => (
+					<div class="rounded-2xl border border-white/[0.08] bg-surface/80 p-6 backdrop-blur-xl">
+						<div class="flex items-center justify-between">
+							<dt class="text-sm font-semibold text-white">{group.title}</dt>
+							<span class="font-mono text-xs font-bold text-purple-400">
+								{indexLabelOf(index)}
+							</span>
+						</div>
+						<dd class="mt-4">
 							<ul class="flex flex-wrap gap-2">
 								{A.map(group.items, (item) => (
-									<li class="rounded-md border px-2.5 py-1 text-sm text-muted-foreground">
+									<li class="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 font-mono text-xs text-zinc-300">
 										{item}
 									</li>
 								))}

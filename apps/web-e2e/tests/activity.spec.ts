@@ -16,7 +16,7 @@ const AUDITED_USER: TUserCreateInput = {
 	name: "E2E Audited",
 	email: "e2e-audited@test.app",
 	password: "Audited-password-123",
-	role: ROLE_KEY.VIEWER,
+	role: ROLE_KEY.USER,
 };
 
 test.describe.configure({ mode: "serial" });
@@ -34,7 +34,7 @@ test.describe("activity log", () => {
 	});
 
 	test("records a user creation attributed to the admin", async (): Promise<void> => {
-		await createUser(page, AUDITED_USER, ROLE_LABEL[ROLE_KEY.VIEWER]);
+		await createUser(page, AUDITED_USER, ROLE_LABEL[ROLE_KEY.USER]);
 
 		await page.goto(webPathOf("/activity"));
 		await expect(page.getByRole("heading", { name: "Activity" })).toBeVisible();
@@ -58,9 +58,9 @@ test.describe("activity log", () => {
 		await expect(entry).toBeVisible();
 	});
 
-	test("is hidden from a viewer", async (): Promise<void> => {
+	test("is hidden from a user", async (): Promise<void> => {
 		await signOut(page);
-		await signIn(page, SEED_CREDENTIALS.viewer);
+		await signIn(page, SEED_CREDENTIALS.user);
 
 		await expectNavHidden(page, [NAV_LABEL.ACTIVITY]);
 

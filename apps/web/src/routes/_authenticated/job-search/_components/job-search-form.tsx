@@ -23,11 +23,15 @@ import {
 import { Search } from "@lucide/solid";
 import type { JSX } from "@solidjs/web";
 import { type Component, createSignal } from "solid-js";
-import { useJobSearchCreate } from "#/routes/_authenticated/job-search/_hooks/use-job-searches.ts";
+import {
+	useJobSearchCreate,
+	useJobSearchOptions,
+} from "#/routes/_authenticated/job-search/_hooks/use-job-searches.ts";
 
 const QUERY_FIELD_ID = "job-search-query";
 const LOCATION_FIELD_ID = "job-search-location";
-const SITES_FIELD_ID = "job-search-sites";
+const COUNTRY_FIELD_ID = "job-search-country";
+const LANGUAGE_FIELD_ID = "job-search-language";
 const DATE_RANGE_FIELD_ID = "job-search-date-range";
 const ANY_DATE_RANGE = "__any__";
 const MAX_QUERY_LENGTH = 300;
@@ -45,25 +49,15 @@ type TJobSearchFormProps = {
 	onCreated?: (jobSearch: TJobSearch) => void;
 };
 
-const parseSites = (rawValue: string): string[] => {
-	const parts = rawValue.split(",");
-	const domains: string[] = [];
-	for (const part of parts) {
-		const trimmedDomain = part.trim();
-		const hasDomain = trimmedDomain.length > 0;
-		if (hasDomain) {
-			domains.push(trimmedDomain);
-		}
-	}
-	return domains;
-};
-
 export const JobSearchForm: Component<TJobSearchFormProps> = (
 	props,
 ): JSX.Element => {
+	const searchOptions = useJobSearchOptions();
+
 	const [query, setQuery] = createSignal("");
 	const [location, setLocation] = createSignal("");
-	const [sitesText, setSitesText] = createSignal("");
+	const [country, setCountry] = createSignal("id");
+	const [language, setLanguage] = createSignal("en");
 	const [dateRange, setDateRange] = createSignal(ANY_DATE_RANGE);
 	const [queryError, setQueryError] = createSignal<string | undefined>(
 		undefined,
@@ -72,10 +66,28 @@ export const JobSearchForm: Component<TJobSearchFormProps> = (
 		undefined,
 	);
 
+	const countryOptions = (): readonly TSelectOption[] => {
+		const currentOptions = searchOptions();
+		return currentOptions.countries.map((item) => ({
+			value: item.code,
+			label: item.label,
+		}));
+	};
+
+	const languageOptions = (): readonly TSelectOption[] => {
+		const currentOptions = searchOptions();
+		return currentOptions.languages.map((item) => ({
+			value: item.code,
+			label: item.label,
+		}));
+	};
+
 	const resetForm = (): void => {
+		const currentOptions = searchOptions();
 		setQuery("");
 		setLocation("");
-		setSitesText("");
+		setCountry(currentOptions.defaultCountry);
+		setLanguage(currentOptions.defaultLanguage);
 		setDateRange(ANY_DATE_RANGE);
 		setQueryError(undefined);
 		setLocationError(undefined);
@@ -133,30 +145,26 @@ export const JobSearchForm: Component<TJobSearchFormProps> = (
 		setQueryError(undefined);
 		setLocationError(undefined);
 
-		const rawSites = sitesText();
-		const parsedSites = parseSites(rawSites);
 		const selectedDateRange = dateRange();
-		const hasSites = parsedSites.length > 0;
 		const hasDateRange = selectedDateRange !== ANY_DATE_RANGE;
-		const hasFilters = hasSites || hasDateRange;
+		const selectedCountry = country();
+		const selectedLanguage = language();
 
-		const filters: TJobSearchFilters = {};
-		if (hasSites) {
-			filters.sites = parsedSites;
-		}
+		const filters: TJobSearchFilters = {
+			country: selectedCountry,
+			language: selectedLanguage,
+		};
 		if (hasDateRange) {
 			filters.dateRange = selectedDateRange;
 		}
 
 		const payload: TJobSearchCreateInput = {
 			query: trimmedQuery,
+			filters,
 		};
 		const hasLocation = trimmedLocation.length > 0;
 		if (hasLocation) {
 			payload.location = trimmedLocation;
-		}
-		if (hasFilters) {
-			payload.filters = filters;
 		}
 
 		try {
@@ -233,6 +241,30 @@ export const JobSearchForm: Component<TJobSearchFormProps> = (
 							/>
 						)}
 					</Field>
+					<Field id={COUNTRY_FIELD_ID} label="Country">
+						{(control): JSX.Element => (
+							<Select
+								options={countryOptions()}
+								value={country()}
+								onChange={(nextValue) => setCountry(nextValue)}
+							>
+								<SelectTrigger {...control} class="w-full" />
+								<SelectContent />
+							</Select>
+						)}
+					</Field>
+					<Field id={LANGUAGE_FIELD_ID} label="Language">
+						{(control): JSX.Element => (
+							<Select
+								options={languageOptions()}
+								value={language()}
+								onChange={(nextValue) => setLanguage(nextValue)}
+							>
+								<SelectTrigger {...control} class="w-full" />
+								<SelectContent />
+							</Select>
+						)}
+					</Field>
 					<Field id={DATE_RANGE_FIELD_ID} label="Date Range (optional)">
 						{(control): JSX.Element => (
 							<Select
@@ -243,23 +275,6 @@ export const JobSearchForm: Component<TJobSearchFormProps> = (
 								<SelectTrigger {...control} class="w-full" />
 								<SelectContent />
 							</Select>
-						)}
-					</Field>
-					<Field
-						id={SITES_FIELD_ID}
-						label="Sites (optional)"
-						info="Comma-separated domains to restrict results, such as linkedin.com, lever.co"
-						class="sm:col-span-2"
-					>
-						{(control): JSX.Element => (
-							<Input
-								{...control}
-								placeholder="e.g. linkedin.com, glassdoor.com, greenhouse.io"
-								value={sitesText()}
-								onInput={(inputEvent) =>
-									setSitesText(inputEvent.currentTarget.value)
-								}
-							/>
 						)}
 					</Field>
 				</CardContent>

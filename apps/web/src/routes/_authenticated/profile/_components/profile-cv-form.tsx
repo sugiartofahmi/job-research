@@ -30,9 +30,11 @@ type TProfileCvFormProps = {
 export const ProfileCvForm: Component<TProfileCvFormProps> = (
 	props,
 ): JSX.Element => {
-	const initialState = profileToFormState(props.profile);
-	const [formState, setFormState] =
-		createStore<TProfileFormState>(initialState);
+	const [formState, setFormState] = createStore<TProfileFormState>(
+		() => profileToFormState(props.profile),
+		undefined,
+		{ key: null },
+	);
 	const [validationMessage, setValidationMessage] = createSignal<string | null>(
 		null,
 	);

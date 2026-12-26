@@ -19,7 +19,7 @@ const AuthenticatedLayout: Component = (): JSX.Element => (
 	<SidebarProvider>
 		<AppSidebar />
 		<SidebarInset>
-			<header class="relative flex h-16 shrink-0 items-center gap-2 border-b px-4">
+			<header class="relative flex h-16 shrink-0 items-center gap-2 border-b border-border/80 bg-surface/80 px-4 backdrop-blur-md">
 				<SidebarTrigger class="-ml-1" />
 				<Separator orientation="vertical" class="mr-2 !h-4" />
 				<RouteProgress />

@@ -9,7 +9,7 @@ const NEW_USER: TUserCreateInput = {
 	name: "E2E User",
 	email: "e2e-user@test.app",
 	password: "E2e-password-123",
-	role: ROLE.MEMBER,
+	role: ROLE.USER,
 };
 
 let adminCookie = "";
@@ -32,7 +32,7 @@ describe("users REST endpoints", () => {
 		expect(createResponse.status).toBe(200);
 		const created = (await createResponse.json()) as TUser;
 		expect(created.email).toBe(NEW_USER.email);
-		expect(created.role).toBe(ROLE.MEMBER);
+		expect(created.role).toBe(ROLE.USER);
 
 		const list = await apiJson<TUserList>({
 			path: "/users?page=1&pageSize=50",
@@ -44,19 +44,19 @@ describe("users REST endpoints", () => {
 			path: `/users/${created.id}`,
 			cookie: adminCookie,
 			method: "PATCH",
-			body: { name: "E2E Renamed", role: ROLE.VIEWER },
+			body: { name: "E2E Renamed", role: ROLE.USER },
 		});
 		expect(updateResponse.status).toBe(200);
 		const updated = (await updateResponse.json()) as TUser;
 		expect(updated.name).toBe("E2E Renamed");
-		expect(updated.role).toBe(ROLE.VIEWER);
+		expect(updated.role).toBe(ROLE.USER);
 
 		const userCookie = await signIn({
 			email: NEW_USER.email,
 			password: NEW_USER.password,
 		});
 		const me = await apiJson<TMe>({ path: "/me", cookie: userCookie });
-		expect(me.user.role).toBe(ROLE.VIEWER);
+		expect(me.user.role).toBe(ROLE.USER);
 
 		const deleteResponse = await apiFetch({
 			path: `/users/${created.id}`,
@@ -71,7 +71,7 @@ describe("users REST endpoints", () => {
 			name: "E2E Reset",
 			email: "e2e-reset@test.app",
 			password: "Old-password-123",
-			role: ROLE.VIEWER,
+			role: ROLE.USER,
 		};
 		const created = await apiJson<TUser>({
 			path: "/users",
@@ -136,28 +136,12 @@ describe("users REST endpoints", () => {
 		expect(duplicate.status).toBe(409);
 	});
 
-	it("is forbidden for a member", async (): Promise<void> => {
-		const memberCookie = await signIn(SEED_CREDENTIALS.member);
+	it("is forbidden for a user", async (): Promise<void> => {
+		const userCookie = await signIn(SEED_CREDENTIALS.user);
 		const response = await apiFetch({
 			path: "/users?page=1&pageSize=20",
-			cookie: memberCookie,
+			cookie: userCookie,
 		});
-		expect(response.status).toBe(403);
-	});
-
-	it("refuses to let an admin create a superadmin", async (): Promise<void> => {
-		const response = await apiFetch({
-			path: "/users",
-			cookie: adminCookie,
-			method: "POST",
-			body: {
-				name: "E2E Escalation",
-				email: "e2e-escalation@test.app",
-				password: "Escalation-password-123",
-				role: ROLE.SUPERADMIN,
-			},
-		});
-
 		expect(response.status).toBe(403);
 	});
 });

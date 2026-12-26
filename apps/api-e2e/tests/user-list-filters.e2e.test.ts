@@ -29,7 +29,7 @@ beforeAll(async (): Promise<void> => {
 		path: "/users/invite",
 		cookie: adminCookie,
 		method: "POST",
-		body: { name: "Filter User", email, role: "viewer" },
+		body: { name: "Filter User", email, role: "user" },
 	});
 });
 
@@ -43,7 +43,7 @@ describe("user list filters", () => {
 	});
 
 	it("narrows by role and by created date", async (): Promise<void> => {
-		expect(await emails({ role: "viewer", search: email })).toEqual([email]);
+		expect(await emails({ role: "user", search: email })).toEqual([email]);
 		expect(await emails({ role: "admin", search: email })).toEqual([]);
 		expect(
 			await emails({

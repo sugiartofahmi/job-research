@@ -24,15 +24,15 @@ test("a second account signed in after a sign-out sees only its own data", async
 	);
 
 	await signOut(page);
-	await signIn(page, SEED_CREDENTIALS.viewer);
+	await signIn(page, SEED_CREDENTIALS.user);
 
 	await expectNavVisible(page, [NAV_LABEL.DASHBOARD]);
 	await expectNavHidden(page, ADMIN_NAV_LABELS);
 
 	await page.goto(webPathOf("/account"));
 	const summary = page.getByRole("main").locator("dl");
-	await expect(summary).toContainText(SEED_CREDENTIALS.viewer.email);
-	await expect(summary).toContainText(ROLE_LABEL[ROLE_KEY.VIEWER]);
+	await expect(summary).toContainText(SEED_CREDENTIALS.user.email);
+	await expect(summary).toContainText(ROLE_LABEL[ROLE_KEY.USER]);
 	await expect(summary).not.toContainText(SEED_CREDENTIALS.admin.email);
 
 	await page.goto(webPathOf("/users"));

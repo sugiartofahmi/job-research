@@ -13,7 +13,7 @@ test.describe("error screens", () => {
 
 	test.beforeAll(async ({ browser }): Promise<void> => {
 		page = await browser.newPage();
-		await signIn(page, SEED_CREDENTIALS.viewer);
+		await signIn(page, SEED_CREDENTIALS.user);
 	});
 
 	test.afterAll(async (): Promise<void> => {
@@ -60,7 +60,7 @@ test.describe("error screens", () => {
 		).toBeVisible();
 	});
 
-	test("takes the viewer back home from the not found screen", async (): Promise<void> => {
+	test("takes the user back home from the not found screen", async (): Promise<void> => {
 		await page.goto(webPathOf("/nowhere-at-all"));
 		await page.getByRole("link", { name: ERROR_MESSAGE.GO_HOME }).click();
 

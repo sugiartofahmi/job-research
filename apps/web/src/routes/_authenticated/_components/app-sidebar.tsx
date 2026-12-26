@@ -18,18 +18,10 @@ import {
 	SidebarRail,
 } from "@app/components/ui/sidebar";
 import { Link } from "@tanstack/solid-router";
-import {
-	ChevronsUpDown,
-	CircleUser,
-	Command,
-	LogOut,
-	Moon,
-} from "@lucide/solid";
+import { ChevronsUpDown, CircleUser, Command, LogOut } from "@lucide/solid";
 import { useSession } from "#/libs/auth/use-session.ts";
 import { ConfirmDialog } from "#/routes/_authenticated/_components/confirm-dialog.tsx";
 import { useSignOutConfirm } from "#/routes/_authenticated/_hooks/use-sign-out-confirm.ts";
-import { useTheme } from "#/routes/_authenticated/_hooks/use-theme.ts";
-import { Switch } from "@app/components/ui/switch";
 import { APP_MESSAGE, AUTH_MESSAGE, NAV_MESSAGE } from "@app/messages";
 import { BrandMark } from "#/routes/_components/brand-mark.tsx";
 import { AppSidebarNav } from "#/routes/_authenticated/_components/app-sidebar-nav.tsx";
@@ -37,7 +29,6 @@ import { AppSidebarNav } from "#/routes/_authenticated/_components/app-sidebar-n
 export const AppSidebar: Component = (): JSX.Element => {
 	const session = useSession();
 	const signOutConfirm = useSignOutConfirm();
-	const theme = useTheme();
 
 	return (
 		<Sidebar collapsible="icon">
@@ -77,18 +68,6 @@ export const AppSidebar: Component = (): JSX.Element => {
 									{NAV_MESSAGE.ACCOUNT}
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									closeOnSelect={false}
-									onSelect={() => theme.toggle()}
-								>
-									<Moon />
-									{APP_MESSAGE.DARK_MODE}
-									<Switch
-										checked={theme.isDark()}
-										tabindex={-1}
-										class="pointer-events-none ml-auto"
-									/>
-								</DropdownMenuItem>
 								<DropdownMenuItem onSelect={() => signOutConfirm.request()}>
 									<LogOut />
 									{NAV_MESSAGE.SIGN_OUT}

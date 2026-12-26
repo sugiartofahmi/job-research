@@ -42,7 +42,7 @@ type THealthCardProps = {
 };
 
 export const HealthCard: Component<THealthCardProps> = (props): JSX.Element => (
-	<Card>
+	<Card class="border border-white/[0.08] bg-surface/85 backdrop-blur-xl">
 		<CardHeader class="flex flex-row items-center justify-between pb-2">
 			<CardTitle class="text-sm font-medium text-muted-foreground">
 				{DASHBOARD_MESSAGE.SYSTEM_HEALTH}

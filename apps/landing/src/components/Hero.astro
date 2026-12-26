@@ -1,29 +1,56 @@
 ---
-import { APP_MESSAGE, LANDING_MESSAGE } from "@app/messages";
-import { BUTTON_VARIANT } from "../lib/button.ts";
+import { LANDING_MESSAGE } from "@app/messages";
 import { APP_LINK } from "../lib/links.ts";
-import ButtonLink from "./ButtonLink.astro";
+import HeroPreview from "./HeroPreview.astro";
+import NetworkMeshVisual from "./NetworkMeshVisual.astro";
 ---
 
-<section class="bg-spotlight-amethyst relative overflow-hidden">
-	<div class="mx-auto max-w-6xl px-6 pb-20 pt-20 sm:pt-28">
-		<p class="text-overline uppercase text-primary">
-			{LANDING_MESSAGE.HERO_EYEBROW}
-		</p>
-		<h1 class="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl">
-			{APP_MESSAGE.TAGLINE}
-		</h1>
-		<p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-			{LANDING_MESSAGE.HERO_LEDE}
-		</p>
-		<div class="mt-10 flex flex-wrap gap-3">
-			<ButtonLink href={APP_LINK.GET_STARTED} variant={BUTTON_VARIANT.PRIMARY}>
-				{LANDING_MESSAGE.GET_STARTED}
-			</ButtonLink>
-			<ButtonLink href={APP_LINK.SIGN_IN} variant={BUTTON_VARIANT.SECONDARY}>
-				{LANDING_MESSAGE.SIGN_IN}
-			</ButtonLink>
+<section
+	class="relative overflow-hidden bg-spotlight-amethyst pt-28 pb-20 sm:pt-32 sm:pb-24"
+>
+	<div class="pointer-events-none absolute inset-0 -z-10 bg-[#09080e]"></div>
+	<div class="pointer-events-none absolute inset-0 z-0 h-full w-full">
+		<NetworkMeshVisual />
+	</div>
+
+	<div class="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6">
+		<div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+			<div class="space-y-6 lg:col-span-5">
+				<p class="font-mono text-xs uppercase tracking-[0.2em] text-zinc-400">
+					{LANDING_MESSAGE.HERO_EYEBROW}
+				</p>
+
+				<h1
+					class="font-sans text-4xl font-extrabold leading-[1.06] tracking-tight text-white sm:text-5xl lg:text-6xl"
+				>
+					{LANDING_MESSAGE.HERO_HEADLINE_PRIMARY}
+					<span class="mt-1 block text-purple-400">
+						{LANDING_MESSAGE.HERO_HEADLINE_ACCENT}
+					</span>
+				</h1>
+
+				<p class="max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+					{LANDING_MESSAGE.HERO_LEDE}
+				</p>
+
+				<div class="flex flex-wrap items-center gap-3 pt-1">
+					<a
+						href={APP_LINK.GET_STARTED}
+						class="inline-flex items-center rounded-full bg-[#a855f7] px-7 py-3.5 font-sans text-sm font-semibold text-white shadow-[0_0_32px_rgba(168,85,247,0.45)] transition-all hover:bg-[#9333ea]"
+					>
+						{LANDING_MESSAGE.GET_STARTED}
+					</a>
+					<a
+						href={APP_LINK.SIGN_IN}
+						class="inline-flex items-center rounded-full border border-white/10 bg-[#12101b]/80 px-6 py-3.5 font-sans text-sm font-medium text-zinc-200 backdrop-blur-md transition-colors hover:border-white/20 hover:text-white"
+					>
+						{LANDING_MESSAGE.SIGN_IN}
+					</a>
+				</div>
+			</div>
+
+			<HeroPreview />
 		</div>
 	</div>
-	<div class="amethyst-laser h-px w-full opacity-40"></div>
 </section>
+<div class="amethyst-laser h-px w-full opacity-40"></div>

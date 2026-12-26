@@ -1,23 +1,35 @@
 ---
 import { LANDING_MESSAGE } from "@app/messages";
-import { BUTTON_VARIANT } from "../lib/button.ts";
 import { APP_LINK } from "../lib/links.ts";
-import ButtonLink from "./ButtonLink.astro";
 ---
 
-<section class="border-t">
-	<div class="mx-auto max-w-6xl px-6 py-20 sm:py-24">
-		<div class="rounded-xl border bg-card p-8 text-card-foreground sm:p-12">
-			<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">
+<section class="border-t border-white/[0.08]">
+	<div class="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 sm:py-24">
+		<div
+			class="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-surface/80 bg-purple-glow p-8 text-card-foreground backdrop-blur-xl sm:p-12"
+		>
+			<p class="font-mono text-xs uppercase tracking-[0.2em] text-purple-400">
+				#01 · {LANDING_MESSAGE.CTA_EYEBROW}
+			</p>
+			<h2 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
 				{LANDING_MESSAGE.CTA_TITLE}
 			</h2>
-			<p class="mt-3 max-w-xl text-base text-muted-foreground">
+			<p class="mt-3 max-w-xl text-base leading-relaxed text-zinc-300">
 				{LANDING_MESSAGE.CTA_BODY}
 			</p>
-			<div class="mt-8">
-				<ButtonLink href={APP_LINK.GET_STARTED} variant={BUTTON_VARIANT.PRIMARY}>
+			<div class="mt-8 flex flex-wrap items-center gap-3">
+				<a
+					href={APP_LINK.GET_STARTED}
+					class="inline-flex items-center rounded-full bg-[#a855f7] px-7 py-3.5 font-sans text-sm font-semibold text-white shadow-[0_0_32px_rgba(168,85,247,0.45)] transition-all hover:bg-[#9333ea]"
+				>
 					{LANDING_MESSAGE.GET_STARTED}
-				</ButtonLink>
+				</a>
+				<a
+					href={APP_LINK.SIGN_IN}
+					class="inline-flex items-center rounded-full border border-white/10 bg-[#12101b]/80 px-6 py-3.5 font-sans text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:text-white"
+				>
+					{LANDING_MESSAGE.SIGN_IN}
+				</a>
 			</div>
 		</div>
 	</div>

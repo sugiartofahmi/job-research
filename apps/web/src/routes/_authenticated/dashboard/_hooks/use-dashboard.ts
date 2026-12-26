@@ -7,7 +7,7 @@ import {
 import type { TClientOutputs } from "#/libs/orpc/types.ts";
 
 const COUNT_ONLY = { page: 1, pageSize: 1 } as const;
-const RECENT_FIVE = { page: 1, pageSize: 5 } as const;
+const RECENT_ACTIVITY = { page: 1, pageSize: 50 } as const;
 
 export const useDashboardUsers = (): Accessor<TClientOutputs["user"]["list"]> =>
 	useLoadedData(() => procedureQueryOptions(orpc.user.list, COUNT_ONLY));
@@ -15,4 +15,6 @@ export const useDashboardUsers = (): Accessor<TClientOutputs["user"]["list"]> =>
 export const useDashboardActivity = (): Accessor<
 	TClientOutputs["activity"]["list"]
 > =>
-	useLoadedData(() => procedureQueryOptions(orpc.activity.list, RECENT_FIVE));
+	useLoadedData(() =>
+		procedureQueryOptions(orpc.activity.list, RECENT_ACTIVITY),
+	);

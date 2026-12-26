@@ -3,7 +3,7 @@ import { usePermissions } from "@app/components/guard/use-permissions";
 import { PERMISSION } from "@app/permissions";
 import type { JSX } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
-import { type Component, createMemo, Show } from "solid-js";
+import { type Component, createMemo } from "solid-js";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { PageTitle } from "#/routes/_authenticated/_components/page-title.tsx";
 import { CvPdfUploadCard } from "#/routes/_authenticated/profile/_components/cv-pdf-upload-card.tsx";
@@ -22,7 +22,7 @@ const ProfilePage: Component = (): JSX.Element => {
 	const canUpdateProfile = createMemo((): boolean =>
 		permissions.canAll(updatePermissions),
 	);
-	const hasRawCv = (): boolean => !!profile().rawCvFileKey;
+	const hasRawCv = createMemo((): boolean => !!profile().rawCvFileKey);
 
 	return (
 		<div class="flex flex-col gap-6">
@@ -33,11 +33,7 @@ const ProfilePage: Component = (): JSX.Element => {
 				<CvPdfUploadCard hasRawCv={hasRawCv()} />
 			</Guard>
 			<div class="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
-				<Show when={profile().updatedAt} keyed>
-					{(_updatedAt): JSX.Element => (
-						<ProfileCvForm profile={profile()} readOnly={!canUpdateProfile()} />
-					)}
-				</Show>
+				<ProfileCvForm profile={profile()} readOnly={!canUpdateProfile()} />
 				<CvPreviewPanel profile={profile()} />
 			</div>
 		</div>

@@ -9,7 +9,7 @@ const user: TUser = {
 	email: "ada@test.app",
 	emailVerified: true,
 	image: null,
-	role: ROLE.MEMBER,
+	role: ROLE.USER,
 	deactivatedAt: null,
 	twoFactorEnabled: false,
 	createdAt: "2026-01-01T00:00:00.000Z",

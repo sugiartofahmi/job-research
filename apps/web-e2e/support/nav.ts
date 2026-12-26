@@ -8,6 +8,7 @@ export const ADMIN_NAV_LABELS: readonly string[] = [
 	NAV_LABEL.ROLES,
 	NAV_LABEL.PERMISSIONS,
 	NAV_LABEL.ACTIVITY,
+	NAV_LABEL.CV_TEMPLATES,
 ];
 
 const navLink = (page: Page, label: string): Locator =>

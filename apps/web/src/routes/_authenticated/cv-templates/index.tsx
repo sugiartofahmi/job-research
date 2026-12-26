@@ -187,7 +187,7 @@ const CvTemplatesPending: Component = (): JSX.Element => (
 
 export const Route = createFileRoute("/_authenticated/cv-templates/")({
 	beforeLoad: checkRoutePermissions({
-		permissions: [PERMISSION.CV_TEMPLATE_READ],
+		permissions: [PERMISSION.CV_TEMPLATE_MANAGE],
 	}),
 	loader: ({ context }) => {
 		const options = cvTemplateListOptions();

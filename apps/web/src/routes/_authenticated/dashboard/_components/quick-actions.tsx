@@ -14,7 +14,7 @@ import { type Component, For } from "solid-js";
 import { DASHBOARD_ACTIONS } from "#/routes/_authenticated/dashboard/_constants/widgets.ts";
 
 export const QuickActions: Component = (): JSX.Element => (
-	<Card>
+	<Card class="border border-white/[0.08] bg-surface/85 backdrop-blur-xl">
 		<CardHeader class="pb-2">
 			<CardTitle class="text-sm font-medium text-muted-foreground">
 				{DASHBOARD_MESSAGE.QUICK_ACTIONS}

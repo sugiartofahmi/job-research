@@ -110,9 +110,11 @@ const toEmploymentType = (value: string): TEmploymentType => {
 };
 
 const CvStudioEditor: Component<TCvEditorProps> = (props): JSX.Element => {
-	const initialState = cvContentToStudioState(props.cv.content);
-	const [formState, setFormState] =
-		createStore<TCvStudioFormState>(initialState);
+	const [formState, setFormState] = createStore<TCvStudioFormState>(
+		() => cvContentToStudioState(props.cv.content),
+		undefined,
+		{ key: null },
+	);
 	const [validationMessage, setValidationMessage] = createSignal<string | null>(
 		null,
 	);
@@ -781,15 +783,6 @@ const CvStudioEditor: Component<TCvEditorProps> = (props): JSX.Element => {
 export const ApplicationCvStudio: Component<TApplicationCvStudioProps> = (
 	props,
 ): JSX.Element => {
-	const studioKey = (): string | null => {
-		const cv = props.application.cv;
-		const isCvMissing = !cv;
-		if (isCvMissing) {
-			return null;
-		}
-		return `${props.application.id}-${cv.version}`;
-	};
-
 	const emptyText = (): string => {
 		const isQueued = props.application.status === APPLICATION_STATUS.QUEUED;
 		const isProcessing =
@@ -802,8 +795,7 @@ export const ApplicationCvStudio: Component<TApplicationCvStudioProps> = (
 
 	return (
 		<Show
-			when={studioKey()}
-			keyed
+			when={props.application.cv}
 			fallback={
 				<Card>
 					<CardHeader>
@@ -818,15 +810,8 @@ export const ApplicationCvStudio: Component<TApplicationCvStudioProps> = (
 				</Card>
 			}
 		>
-			{(_key): JSX.Element => (
-				<Show when={props.application.cv}>
-					{(presentCv): JSX.Element => (
-						<CvStudioEditor
-							applicationId={props.application.id}
-							cv={presentCv()}
-						/>
-					)}
-				</Show>
+			{(presentCv): JSX.Element => (
+				<CvStudioEditor applicationId={props.application.id} cv={presentCv()} />
 			)}
 		</Show>
 	);

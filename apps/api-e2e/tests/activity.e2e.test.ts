@@ -93,11 +93,11 @@ describe("activity REST endpoint", () => {
 		});
 	});
 
-	it("is forbidden for a viewer", async (): Promise<void> => {
-		const viewerCookie = await signIn(SEED_CREDENTIALS.viewer);
+	it("is forbidden for a user", async (): Promise<void> => {
+		const userCookie = await signIn(SEED_CREDENTIALS.user);
 		const response = await apiFetch({
 			path: "/activity?page=1&pageSize=20",
-			cookie: viewerCookie,
+			cookie: userCookie,
 		});
 		expect(response.status).toBe(403);
 	});

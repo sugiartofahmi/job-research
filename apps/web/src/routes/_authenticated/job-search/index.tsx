@@ -19,8 +19,10 @@ import { searchLenient } from "#/libs/table/search-lenient.ts";
 import { DataTablePagination } from "#/routes/_authenticated/_components/data-table-pagination.tsx";
 import { EmptyState } from "#/routes/_authenticated/_components/empty-state.tsx";
 import { JobSearchForm } from "#/routes/_authenticated/job-search/_components/job-search-form.tsx";
+import { JobSearchStatusBadge } from "#/routes/_authenticated/job-search/_components/job-search-status-badge.tsx";
 import {
 	jobSearchListOptions,
+	jobSearchOptionsQuery,
 	useJobSearchList,
 } from "#/routes/_authenticated/job-search/_hooks/use-job-searches.ts";
 import { ListPageSkeleton } from "#/routes/_components/list-page-skeleton.tsx";
@@ -144,6 +146,7 @@ const JobSearchPage: Component = (): JSX.Element => {
 												</div>
 											</div>
 											<div class="flex shrink-0 items-center gap-2">
+												<JobSearchStatusBadge status={item.status} />
 												<Badge variant="outline">
 													{item.resultCount} results
 												</Badge>
@@ -208,8 +211,11 @@ export const Route = createFileRoute("/_authenticated/job-search/")({
 		pageSize: search.pageSize,
 	}),
 	loader: ({ context, deps }) => {
-		const options = jobSearchListOptions(deps.page, deps.pageSize);
-		return context.queryClient.ensureQueryData(options);
+		const listOptions = jobSearchListOptions(deps.page, deps.pageSize);
+		const searchOptions = jobSearchOptionsQuery();
+		const listPromise = context.queryClient.ensureQueryData(listOptions);
+		const optionsPromise = context.queryClient.ensureQueryData(searchOptions);
+		return Promise.all([listPromise, optionsPromise]);
 	},
 	component: JobSearchPage,
 	pendingComponent: JobSearchPending,

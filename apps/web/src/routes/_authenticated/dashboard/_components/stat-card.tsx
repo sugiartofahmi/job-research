@@ -21,7 +21,7 @@ type TStatCardProps = {
 export const StatCard: Component<TStatCardProps> = (props): JSX.Element => (
 	<HoverLift>
 		<Link to={props.to} class="group">
-			<Card class="transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-lg group-hover:shadow-primary/5">
+			<Card class="border border-white/[0.08] bg-surface/85 backdrop-blur-xl transition-[border-color,box-shadow] group-hover:border-primary/40 group-hover:shadow-lg group-hover:shadow-primary/5">
 				<CardHeader class="flex flex-row items-center justify-between pb-2">
 					<CardTitle class="text-sm font-medium text-muted-foreground">
 						{props.title}

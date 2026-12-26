@@ -3,13 +3,22 @@ import { type Component, Loading } from "solid-js";
 import { Guard } from "@app/components/guard/guard";
 import { CardSkeleton } from "@app/components/skeleton/card-grid-skeleton";
 import { PERMISSION } from "@app/permissions";
-import { useDashboardActivity } from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
+import { ActivityChartCard } from "#/routes/_authenticated/dashboard/_components/activity-chart-card.tsx";
 import { RecentActivity } from "#/routes/_authenticated/dashboard/_components/recent-activity.tsx";
+import { useDashboardActivity } from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
+
+const RECENT_LIMIT = 5;
 
 const ActivityContent: Component = (): JSX.Element => {
 	const activity = useDashboardActivity();
+	const recentEntries = () => activity().items.slice(0, RECENT_LIMIT);
 
-	return <RecentActivity entries={activity().items} />;
+	return (
+		<div class="col-span-full flex flex-col gap-4 lg:col-span-2">
+			<ActivityChartCard entries={activity().items} />
+			<RecentActivity entries={recentEntries()} />
+		</div>
+	);
 };
 
 const ActivitySkeleton: Component = (): JSX.Element => (

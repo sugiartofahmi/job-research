@@ -49,7 +49,7 @@ beforeAll(async (): Promise<void> => {
 		path: "/users/invite",
 		cookie: adminCookie,
 		method: "POST",
-		body: { name: "Invited", email, role: "viewer" },
+		body: { name: "Invited", email, role: "user" },
 	});
 });
 
@@ -152,11 +152,11 @@ describe("admin user tools", () => {
 		expect(response.status).toBe(HTTP_STATUS.FORBIDDEN);
 	});
 
-	it("refuses the admin tools to a member without user:update", async (): Promise<void> => {
-		const memberCookie = await signIn(SEED_CREDENTIALS.member);
+	it("refuses the admin tools to a user without user:update", async (): Promise<void> => {
+		const userCookie = await signIn(SEED_CREDENTIALS.user);
 		const response = await apiFetch({
 			path: `/users/${invited.id}/deactivate`,
-			cookie: memberCookie,
+			cookie: userCookie,
 			method: "POST",
 			body: {},
 		});

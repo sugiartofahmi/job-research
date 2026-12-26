@@ -4,16 +4,16 @@ import { expect, test } from "@playwright/test";
 import { SEED_CREDENTIALS } from "../support/credentials.ts";
 import { signIn } from "../support/sign-in.ts";
 
-const ORIGINAL_NAME = "Viewer";
-const RENAMED = "Viewer Renamed";
+const ORIGINAL_NAME = "User";
+const RENAMED = "User Renamed";
 
 test("a user renames themselves and signs another device out", async ({
 	browser,
 }): Promise<void> => {
 	const otherDevice = await browser.newPage();
-	await signIn(otherDevice, SEED_CREDENTIALS.viewer);
+	await signIn(otherDevice, SEED_CREDENTIALS.user);
 	const page = await browser.newPage();
-	await signIn(page, SEED_CREDENTIALS.viewer);
+	await signIn(page, SEED_CREDENTIALS.user);
 
 	await page.goto(webPathOf("/account"));
 	const name = page.getByLabel(AUTH_MESSAGE.FIELD_NAME, { exact: true });

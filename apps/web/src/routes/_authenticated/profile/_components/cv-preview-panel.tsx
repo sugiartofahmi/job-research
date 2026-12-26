@@ -44,6 +44,14 @@ export const CvPreviewPanel: Component<TCvPreviewPanelProps> = (
 	const [previewHtml, setPreviewHtml] = createSignal<string | null>(null);
 
 	const activeTemplates = createMemo((): readonly TCvTemplate[] => {
+		const isAllowed = canReadTemplates();
+		if (!isAllowed) {
+			return [];
+		}
+		const isQueryReady = !templatesQuery.isPending && !templatesQuery.isError;
+		if (!isQueryReady) {
+			return [];
+		}
 		const list = templatesQuery.data ?? [];
 		return list.filter((template) => template.isActive);
 	});

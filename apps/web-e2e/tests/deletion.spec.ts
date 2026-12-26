@@ -20,7 +20,7 @@ const DOOMED_USER: TUserCreateInput = {
 	name: "E2E Doomed",
 	email: "e2e-doomed@test.app",
 	password: "Doomed-password-123",
-	role: ROLE_KEY.VIEWER,
+	role: ROLE_KEY.USER,
 };
 
 const DOOMED_ROLE: TRoleCreateInput = {
@@ -45,7 +45,7 @@ test.describe("deleting from the lists", () => {
 	});
 
 	test("deletes another user but never offers to delete the signed-in one", async (): Promise<void> => {
-		await createUser(page, DOOMED_USER, ROLE_LABEL[ROLE_KEY.VIEWER]);
+		await createUser(page, DOOMED_USER, ROLE_LABEL[ROLE_KEY.USER]);
 
 		await expect(
 			await deleteItemOf(page, rowWithCell(page, SEED_CREDENTIALS.admin.email)),

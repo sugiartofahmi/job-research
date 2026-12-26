@@ -22,7 +22,7 @@ const NEW_USER: TUserCreateInput = {
 	name: "E2E User",
 	email: "e2e-user@test.app",
 	password: "E2e-password-123",
-	role: ROLE_KEY.MEMBER,
+	role: ROLE_KEY.USER,
 };
 const RENAMED = "E2E Renamed";
 const RESET_PASSWORD = "E2e-reset-456";
@@ -42,7 +42,7 @@ test.describe("users admin flow", () => {
 	});
 
 	test("creates a user from the form", async (): Promise<void> => {
-		await createUser(page, NEW_USER, ROLE_LABEL[ROLE_KEY.MEMBER]);
+		await createUser(page, NEW_USER, ROLE_LABEL[ROLE_KEY.USER]);
 		await expect(page.getByRole("heading", { name: "Users" })).toBeVisible();
 
 		const row = rowWithCell(page, NEW_USER.email);
@@ -52,7 +52,7 @@ test.describe("users admin flow", () => {
 
 	test("shows the role as text and changes it from the edit page", async (): Promise<void> => {
 		const row = rowWithCell(page, NEW_USER.email);
-		await expect(row).toContainText(ROLE_LABEL[ROLE_KEY.MEMBER]);
+		await expect(row).toContainText(ROLE_LABEL[ROLE_KEY.USER]);
 		await expect(row.getByRole("combobox")).toHaveCount(0);
 
 		await chooseRowAction(page, row, USER_MESSAGE.ACTION_EDIT);
@@ -62,14 +62,14 @@ test.describe("users admin flow", () => {
 		await selectOption(
 			page,
 			page.getByRole("combobox", { name: USER_MESSAGE.COLUMN_ROLE }),
-			ROLE_LABEL[ROLE_KEY.VIEWER],
+			ROLE_LABEL[ROLE_KEY.USER],
 		);
 		await page.getByRole("button", { name: "Save changes" }).click();
 		await confirmAction(page);
 
 		await expect(page).toHaveURL(/\/users(\?.*)?$/);
 		await expect(rowWithCell(page, NEW_USER.email)).toContainText(
-			ROLE_LABEL[ROLE_KEY.VIEWER],
+			ROLE_LABEL[ROLE_KEY.USER],
 		);
 	});
 
@@ -108,7 +108,7 @@ test.describe("users admin flow", () => {
 		await expect(page.getByText(USER_MESSAGE.PASSWORD_RESET)).toBeVisible();
 	});
 
-	test("the user signs in with the new password and sees only viewer pages", async (): Promise<void> => {
+	test("the user signs in with the new password and sees only user pages", async (): Promise<void> => {
 		await signOut(page);
 		await signIn(page, { email: NEW_USER.email, password: RESET_PASSWORD });
 

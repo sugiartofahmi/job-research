@@ -35,10 +35,10 @@ test.describe("users screens at their edges", () => {
 
 	test("says when the sessions of a user could not be loaded", async (): Promise<void> => {
 		await page.route(USER_SESSIONS_REQUEST, (route) => route.abort());
-		await page.goto(webPathOf("/users?search=viewer"));
+		await page.goto(webPathOf("/users?search=user"));
 		await chooseRowAction(
 			page,
-			rowWithCell(page, SEED_CREDENTIALS.viewer.email),
+			rowWithCell(page, SEED_CREDENTIALS.user.email),
 			USER_MESSAGE.ACTION_EDIT,
 		);
 

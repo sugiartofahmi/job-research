@@ -97,7 +97,7 @@ const ADMINISTRATION_ITEMS: readonly TNavItem[] = [
 	{
 		to: "/cv-templates",
 		label: NAV_MESSAGE.CV_TEMPLATES,
-		permissions: [PERMISSION.CV_TEMPLATE_READ],
+		permissions: [PERMISSION.CV_TEMPLATE_MANAGE],
 		icon: LayoutTemplate,
 	},
 ];

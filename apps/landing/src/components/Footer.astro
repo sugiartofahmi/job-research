@@ -5,28 +5,32 @@ import { BLOG_PATH, RSS_PATH } from "../lib/blog/paths.ts";
 import { APP_LINK } from "../lib/links.ts";
 ---
 
-<footer class="border-t">
+<footer class="border-t border-white/[0.08] bg-[#07060b]/85 backdrop-blur-md">
 	<div
-		class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-10 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
+		class="mx-auto flex max-w-[1240px] flex-col gap-4 px-4 py-8 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-6"
 	>
-		<p>
-			<span class="font-semibold text-foreground">{APP_MESSAGE.NAME}</span>
-			<span class="mx-2" aria-hidden="true">·</span>
-			{`${LANDING_MESSAGE.FOOTER_VERSION} ${APP_VERSION}`}
+		<p class="flex flex-wrap items-center gap-2">
+			<span class="font-sans text-xs font-bold tracking-[0.16em] text-white uppercase sm:text-sm">
+				{APP_MESSAGE.NAME}
+			</span>
+			<span class="text-zinc-600" aria-hidden="true">·</span>
+			<span class="font-mono text-xs text-purple-300">
+				{`${LANDING_MESSAGE.FOOTER_VERSION} ${APP_VERSION}`}
+			</span>
 		</p>
-		<ul class="flex gap-6">
+		<ul class="flex gap-6 font-mono text-xs">
 			<li>
-				<a href={BLOG_PATH} class="transition-colors hover:text-foreground">
+				<a href={BLOG_PATH} class="transition-colors hover:text-white">
 					{BLOG_MESSAGE.NAV_BLOG}
 				</a>
 			</li>
 			<li>
-				<a href={RSS_PATH} class="transition-colors hover:text-foreground">
+				<a href={RSS_PATH} class="transition-colors hover:text-white">
 					{BLOG_MESSAGE.RSS}
 				</a>
 			</li>
 			<li>
-				<a href={APP_LINK.SIGN_IN} class="transition-colors hover:text-foreground">
+				<a href={APP_LINK.SIGN_IN} class="transition-colors hover:text-white">
 					{LANDING_MESSAGE.SIGN_IN}
 				</a>
 			</li>

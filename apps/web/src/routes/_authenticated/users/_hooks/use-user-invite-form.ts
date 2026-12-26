@@ -12,7 +12,7 @@ type TUserInviteValues = z.input<typeof userInviteInputSchema>;
 const DEFAULT_VALUES: TUserInviteValues = {
 	name: "",
 	email: "",
-	role: ROLE.VIEWER,
+	role: ROLE.USER,
 };
 
 export type TUserInviteForm = TFormHook<TUserInviteValues> & {

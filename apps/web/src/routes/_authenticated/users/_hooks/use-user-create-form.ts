@@ -15,7 +15,7 @@ const DEFAULT_VALUES: TUserCreateFormValues = {
 	name: "",
 	email: "",
 	password: "",
-	role: ROLE.VIEWER,
+	role: ROLE.USER,
 };
 
 type TUserCreateForm = TConfirmedForm<TUserCreateFormValues> & {

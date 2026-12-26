@@ -44,9 +44,7 @@ describe("roles REST endpoints", () => {
 			A.filter(list.items, (role) => role.fixed),
 			(role) => role.key,
 		);
-		expect(fixedKeys).toEqual(
-			expect.arrayContaining([ROLE.ADMIN, ROLE.MEMBER, ROLE.VIEWER]),
-		);
+		expect(fixedKeys).toEqual(expect.arrayContaining([ROLE.ADMIN, ROLE.USER]));
 	});
 
 	it("refuses to modify or delete a fixed role", async (): Promise<void> => {
@@ -59,7 +57,7 @@ describe("roles REST endpoints", () => {
 		expect(update.status).toBe(400);
 
 		const remove = await apiFetch({
-			path: `/roles/${ROLE.VIEWER}`,
+			path: `/roles/${ROLE.USER}`,
 			cookie: adminCookie,
 			method: "DELETE",
 		});
