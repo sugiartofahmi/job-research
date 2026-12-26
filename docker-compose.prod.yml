@@ -1,0 +1,40 @@
+services:
+  api:
+    image: ghcr.io/sugiartofahmi/job-research-api:latest
+    container_name: job-research-api
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      HOST: "127.0.0.1"
+      WEB_ORIGIN: https://job-research.stryxlab.dev
+      BETTER_AUTH_URL: https://job-research.stryxlab.dev
+      WEB_DIST_PATH: /app/apps/web/dist
+      LANDING_DIST_PATH: /app/apps/landing/dist
+      STORAGE_ENDPOINT: http://127.0.0.1:9000
+      STORAGE_PUBLIC_ENDPOINT: https://files.stryxlab.dev
+      STORAGE_BUCKET: job-research
+      STORAGE_REGION: auto
+      MAIL_FROM: "Job Research <no-reply@stryxlab.dev>"
+    volumes:
+      - /run/secrets-store/job-research:/run/secrets:ro
+
+  worker:
+    image: ghcr.io/sugiartofahmi/job-research-worker:latest
+    container_name: job-research-worker
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      WEB_ORIGIN: https://job-research.stryxlab.dev
+      BETTER_AUTH_URL: https://job-research.stryxlab.dev
+      STORAGE_ENDPOINT: http://127.0.0.1:9000
+      STORAGE_PUBLIC_ENDPOINT: https://files.stryxlab.dev
+      STORAGE_BUCKET: job-research
+      STORAGE_REGION: auto
+      MAIL_FROM: "Job Research <no-reply@stryxlab.dev>"
+      SCRAPER_BROWSER_PATH: /opt/camoufox/camoufox
+    volumes:
+      - /run/secrets-store/job-research:/run/secrets:ro
+      - /opt/camoufox:/opt/camoufox:ro
